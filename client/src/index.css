@@ -1,0 +1,117 @@
+@import 'tailwindcss';
+
+/* ------------------------------------------------------------------ */
+/*  Design tokens                                                      */
+/* ------------------------------------------------------------------ */
+@theme {
+  --font-sans: 'Geist', 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --font-display: 'Geist', 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-mono: 'Geist Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  /* Surfaces (midnight navy → charcoal) */
+  --color-ink-950: #05070d;
+  --color-ink-900: #080b15;
+  --color-ink-850: #0c1020;
+  --color-ink-800: #111628;
+  --color-ink-700: #192038;
+  --color-ink-600: #232b47;
+
+  /* Brand */
+  --color-brand-200: #d4caff;
+  --color-brand-300: #b7a8ff;
+  --color-brand-400: #9b87ff;
+  --color-brand-500: #7c66f5;
+  --color-brand-600: #6650e6;
+  --color-sky-soft: #7cb4ff;
+
+  --radius-card: 14px;
+
+  --animate-fade-in: fade-in 0.35s ease-out both;
+  --animate-slide-up: slide-up 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-scale-in: scale-in 0.18s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  --animate-shimmer: shimmer 1.6s infinite;
+
+  @keyframes fade-in {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+  @keyframes shimmer {
+    100% { transform: translateX(100%); }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.97); }
+    to { opacity: 1; transform: scale(1); }
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Base                                                               */
+/* ------------------------------------------------------------------ */
+@layer base {
+  html { color-scheme: dark; -webkit-text-size-adjust: 100%; }
+  body {
+    @apply bg-ink-900 font-sans text-[15px] text-slate-300 antialiased;
+    min-height: 100vh;
+    background-image:
+      radial-gradient(1200px 520px at 70% -12%, rgb(124 102 245 / 0.13), transparent 62%),
+      radial-gradient(900px 480px at -10% 105%, rgb(124 180 255 / 0.06), transparent 60%);
+    background-attachment: fixed;
+    font-feature-settings: 'ss01', 'cv11';
+  }
+  h1, h2, h3, h4 { @apply font-display tracking-tight text-slate-50; }
+  ::selection { background: rgb(124 102 245 / 0.45); color: white; }
+  :focus-visible { outline: 2px solid var(--color-brand-400); outline-offset: 2px; border-radius: 8px; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(255 255 255 / 0.14) transparent; }
+  .tabular { font-variant-numeric: tabular-nums; }
+}
+
+/* ------------------------------------------------------------------ */
+/*  Reusable surfaces                                                  */
+/* ------------------------------------------------------------------ */
+@layer components {
+  .surface {
+    @apply rounded-[var(--radius-card)] border border-white/[0.07] bg-ink-850/80;
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.03) inset, 0 20px 40px -24px rgb(0 0 0 / 0.6);
+  }
+  .surface-raised {
+    @apply rounded-[var(--radius-card)] border border-white/[0.09] bg-ink-800/90;
+    box-shadow: 0 1px 0 0 rgb(255 255 255 / 0.05) inset, 0 24px 48px -20px rgb(0 0 0 / 0.65);
+  }
+  .glass { @apply border border-white/[0.08] bg-white/[0.03] backdrop-blur-xl; }
+  .hairline { @apply border-white/[0.07]; }
+
+  .field-base {
+    @apply w-full rounded-[10px] border border-white/[0.09] bg-ink-950/50 px-3.5 py-2.5 text-[14px] text-slate-100
+      placeholder:text-slate-500 transition-[border-color,box-shadow,background-color] duration-150
+      hover:border-white/[0.14] focus:border-brand-400/70 focus:bg-ink-950/70 focus:outline-none focus:ring-4 focus:ring-brand-500/15
+      disabled:cursor-not-allowed disabled:opacity-60;
+  }
+
+  .eyebrow { @apply text-[11px] font-medium uppercase tracking-[0.12em] text-slate-500; }
+
+  .text-gradient {
+    @apply bg-clip-text text-transparent;
+    background-image: linear-gradient(100deg, #e4ddff 0%, #b7a8ff 35%, #7cb4ff 100%);
+  }
+
+  /* Subtle dotted grid used behind hero / empty states */
+  .bg-grid {
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse at center, black 30%, transparent 75%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+html { scroll-behavior: smooth; }

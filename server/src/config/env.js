@@ -1,0 +1,40 @@
+'use strict';
+require('dotenv').config({ quiet: true });
+
+const isProd = process.env.NODE_ENV === 'production';
+const isTest = process.env.NODE_ENV === 'test';
+
+const env = {
+  nodeEnv: process.env.NODE_ENV || 'development',
+  isProd,
+  isTest,
+  port: Number(process.env.PORT) || 5000,
+  mongoUri: process.env.MONGO_URI || '',
+  jwtSecret: process.env.JWT_SECRET || '',
+  jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
+  geminiApiKey: process.env.GEMINI_API_KEY || '',
+  geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash',
+  clientOrigins: (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
+    .split(',')
+    .map((o) => o.trim().replace(/\/$/, ''))
+    .filter(Boolean),
+  aiRateLimitMax: Number(process.env.AI_RATE_LIMIT_MAX) || 20,
+  aiTimeoutMs: Number(process.env.AI_TIMEOUT_MS) || 60000,
+};
+
+/** Fail fast on missing / weak configuration (never logs the values themselves). */
+function assertEnv() {
+  const problems = [];
+  if (!env.mongoUri) problems.push('MONGO_URI is not set');
+  if (!env.jwtSecret || env.jwtSecret.length < 32) problems.push('JWT_SECRET must be at least 32 characters');
+  if (!env.geminiApiKey) problems.push('GEMINI_API_KEY is not set (AI features will be unavailable)');
+  if (isProd && env.clientOrigins.some((o) => o === '*')) problems.push('CLIENT_ORIGIN must not be "*" in production');
+
+  const fatal = problems.filter((p) => !p.startsWith('GEMINI_API_KEY') || isProd);
+  problems.forEach((p) => console.warn(`[config] ${p}`));
+  if (fatal.length) {
+    throw new Error(`Invalid configuration: ${fatal.join('; ')}`);
+  }
+}
+
+module.exports = { env, assertEnv };
