@@ -58,17 +58,17 @@ export default function RegisterPage() {
 
   return (
     <div>
-      <h1 className="text-[22px] font-semibold">Create your account</h1>
-      <p className="mt-1 text-[13.5px] text-slate-600">Get your first resume report in about a minute.</p>
-      <form onSubmit={submit} className="mt-6 space-y-4 rounded-[var(--radius-card)] border border-slate-200 bg-ink-850 p-5" noValidate>
+      <h1 className="display text-[36px] leading-tight">Create your account</h1>
+      <p className="mt-2 text-[15px] text-slate-500">Get your first resume report in about a minute.</p>
+      <form onSubmit={submit} className="mt-8 space-y-5" noValidate>
         {error && <ErrorState error={error} title="Could not create account" />}
-        <Input label="Full name" icon={User} autoComplete="name" required maxLength={60} value={form.name} error={show('name')} onChange={set('name')} placeholder="Priya Sharma" />
+        <Input label="Full name" icon={User} autoComplete="name" required maxLength={60} value={form.name} error={show('name')} onChange={set('name')} placeholder="Smruti Rekha Nayak" />
         <Input label="Email" type="email" icon={Mail} autoComplete="email" required maxLength={254} value={form.email} error={show('email')} onChange={set('email')} placeholder="you@example.com" />
         <div>
           <PasswordInput label="Password" icon={Lock} autoComplete="new-password" required maxLength={128} value={form.password} error={show('password')} onChange={set('password')} placeholder="Create a password" />
           <div className="mt-2.5 flex gap-1" aria-hidden>
             {RULES.map((r, i) => (
-              <span key={r.label} className={`h-0.5 flex-1 rounded-full transition-colors ${i < passed ? (passed === 3 ? 'bg-emerald-500' : 'bg-slate-500') : 'bg-slate-200'}`} />
+              <span key={r.label} className={`h-1 flex-1 rounded-full transition-colors ${i < passed ? (passed === 3 ? 'bg-emerald-500' : 'bg-brand-500') : 'bg-slate-200'}`} />
             ))}
           </div>
           <ul className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
@@ -83,13 +83,13 @@ export default function RegisterPage() {
           </ul>
         </div>
         <PasswordInput label="Confirm password" icon={Lock} autoComplete="new-password" required maxLength={128} value={form.confirm} error={show('confirm')} onChange={set('confirm')} placeholder="Repeat your password" />
-        <Button type="submit" size="lg" className="w-full" loading={loading} iconRight={ArrowRight}>
+        <Button type="submit" variant="dark" size="lg" className="!mt-7 w-full" loading={loading} iconRight={ArrowRight}>
           {loading ? 'Creating account…' : 'Create account'}
         </Button>
       </form>
-      <p className="mt-5 text-center text-[13px] text-slate-500">
+      <p className="mt-8 border-t border-slate-200 pt-6 text-[13.5px] text-slate-500">
         Already have an account?{' '}
-        <Link to="/login" className="text-slate-800 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-500">
+        <Link to="/login" className="link">
           Log in
         </Link>
       </p>

@@ -1,17 +1,24 @@
 import { Link } from 'react-router-dom';
-import { FileSearch, Wand2, MessagesSquare, ArrowRight, ArrowUpRight, Check, FileText, Mic } from 'lucide-react';
-import { Card } from '../components/ui/Card';
-import { Skeleton, ErrorState } from '../components/ui/Feedback';
-import { ScoreBadge } from '../components/ui/Score';
+import { FileSearch, Wand2, MessagesSquare, ArrowRight, ArrowUpRight, Check, FileText, Mic, Inbox, ChevronRight } from 'lucide-react';
+import { SectionTitle } from '../components/ui/Card';
+import { Skeleton, ErrorState, EmptyState } from '../components/ui/Feedback';
+import { ScoreBadge, Badge } from '../components/ui/Score';
+import Button from '../components/ui/Button';
 import TrendChart from '../components/TrendChart';
+import { ToolArt, NavyOrbit, TOOL_THEME } from '../components/art/Art';
 import { useAsync } from '../hooks/useAsync';
 import { dashboardService } from '../services/interviewService';
 import { useAuth } from '../context/AuthContext';
-import { formatDateTime } from '../utils/format';
+import { TIPS, TipCard } from '../components/cards/TipCards';
+import { scoreTone } from '../utils/format';
 
-const ACT_ICON = { resume_analysis: FileText, resume_tailor: Wand2, interview: Mic };
-const ACT_LABEL = { resume_analysis: 'Resume analysis', resume_tailor: 'Tailored resume', interview: 'Mock interview' };
+const ACT = {
+  resume_analysis: { icon: FileText, label: 'Resume analysis', tool: 'analyzer' },
+  resume_tailor: { icon: Wand2, label: 'Tailored resume', tool: 'tailor' },
+  interview: { icon: Mic, label: 'Mock interview', tool: 'interview' },
+};
 const activityLink = (a) => (a.type === 'interview' ? `/interview/${a.id}` : `/history/resume/${a.id}`);
+const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
 function greeting() {
   const h = new Date().getHours();
@@ -19,123 +26,122 @@ function greeting() {
 }
 const today = () => new Date().toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'long' });
 
-/** One-line status sentence built only from the user's real numbers. */
-function statusLine(stats) {
-  if (!stats) return 'Loading your workspace…';
+/** One sentence built only from the user's real numbers. */
+function statusLine(s) {
   const parts = [];
-  if (typeof stats.latestResumeScore === 'number') parts.push(`your latest resume score is ${stats.latestResumeScore}`);
-  if (stats.interviewsCompleted) parts.push(`you’ve completed ${stats.interviewsCompleted} mock interview${stats.interviewsCompleted === 1 ? '' : 's'}`);
-  if (!parts.length) return 'Start with your resume — it powers every other tool in your workspace.';
-  const s = parts.join(' and ');
-  return `${s[0].toUpperCase()}${s.slice(1)}.`;
+  if (typeof s.latestResumeScore === 'number') parts.push(`your latest resume scored ${s.latestResumeScore}`);
+  if (s.interviewsCompleted) parts.push(`you’ve completed ${plural(s.interviewsCompleted, 'mock interview')}`);
+  if (!parts.length) return 'Your workspace is ready. Start with your resume — every other tool builds on it.';
+  const t = parts.join(', and ');
+  return `${t[0].toUpperCase()}${t.slice(1)}.`;
 }
 
+/** The single most useful next action, derived from real usage. */
+function nextStep(s) {
+  if (!s.resumeAnalyses) return { tool: 'analyzer', to: '/analyzer', icon: FileSearch, title: 'Analyze your resume', why: 'Get a scored review with specific, prioritized fixes. Everything else builds on it.', cta: 'Upload resume' };
+  if (!s.tailoredResumes) return { tool: 'tailor', to: '/tailor', icon: Wand2, title: 'Tailor it to a real job', why: 'Paste a job description to see your match score and the keywords you’re missing.', cta: 'Tailor resume' };
+  if (!s.interviewsCompleted && !s.interviewsInProgress) return { tool: 'interview', to: '/interview', icon: MessagesSquare, title: 'Rehearse your first interview', why: 'Answer role-specific questions and get coached on every answer.', cta: 'Start interview' };
+  if (s.interviewsInProgress) return { tool: 'interview', to: '/history', icon: MessagesSquare, title: 'Finish your open interview', why: `You have ${plural(s.interviewsInProgress, 'interview')} in progress. Complete it to get the final report.`, cta: 'Open history' };
+  return { tool: 'interview', to: '/interview', icon: MessagesSquare, title: 'Practice another interview', why: `Your interview average is ${s.averageInterviewScore ?? '—'}. Regular practice is the fastest way to move it.`, cta: 'Start interview' };
+}
+
+const STEPS = [
+  { key: 'resumeAnalyses', to: '/analyzer', title: 'Analyze your resume', text: 'Scored, section-by-section review' },
+  { key: 'tailoredResumes', to: '/tailor', title: 'Tailor it to a job', text: 'Match score and keyword gaps' },
+  { key: 'interviews', to: '/interview', title: 'Rehearse an interview', text: 'Feedback on every answer' },
+];
+const stepDone = (s, key) => (key === 'interviews' ? s.interviewsCompleted + s.interviewsInProgress > 0 : s[key] > 0);
+
 /* ------------------------------------------------------------------ */
-/*  Tools: one panel, three columns, each with real usage context      */
+/*  Hero, right side: readiness snapshot (navy) or onboarding           */
 /* ------------------------------------------------------------------ */
-function Tools({ stats }) {
-  const tools = [
-    {
-      to: '/analyzer',
-      icon: FileSearch,
-      title: 'Resume Analyzer',
-      text: 'Score your resume and get prioritized, line-specific fixes.',
-      meta: stats?.resumeAnalyses ? `Latest score ${stats.latestResumeScore ?? '—'} · ${stats.resumeAnalyses} run${stats.resumeAnalyses === 1 ? '' : 's'}` : 'Not used yet',
-    },
-    {
-      to: '/tailor',
-      icon: Wand2,
-      title: 'Resume Tailor',
-      text: 'Adapt your resume to a job description without inventing facts.',
-      meta: stats?.tailoredResumes ? `${stats.tailoredResumes} tailored draft${stats.tailoredResumes === 1 ? '' : 's'}` : 'Not used yet',
-    },
-    {
-      to: '/interview',
-      icon: MessagesSquare,
-      title: 'Mock Interview',
-      text: 'Practice role-specific questions with feedback on every answer.',
-      meta: stats?.interviewsCompleted ? `Average ${stats.averageInterviewScore ?? '—'} · ${stats.interviewsCompleted} completed` : 'Not used yet',
-    },
-  ];
+function Metric({ label, value, empty }) {
+  const valid = typeof value === 'number';
   return (
-    <section aria-labelledby="tools-h" className="mb-10">
-      <h2 id="tools-h" className="mb-3 text-[13px] font-medium text-slate-500">
-        Tools
-      </h2>
-      <div className="surface grid overflow-hidden md:grid-cols-3">
-        {tools.map(({ to, icon: Icon, title, text, meta }, i) => (
-          <Link key={to} to={to} className={`group flex flex-col p-5 transition-colors hover:bg-slate-50/80 ${i ? 'border-t border-slate-100 md:border-l md:border-t-0' : ''}`}>
-            <div className="flex items-start justify-between">
-              <span className="grid h-10 w-10 place-items-center rounded-lg bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100">
-                <Icon className="h-5 w-5" strokeWidth={1.8} aria-hidden />
-              </span>
-              <ArrowUpRight className="h-4 w-4 text-slate-300 transition-colors group-hover:text-brand-500" aria-hidden />
-            </div>
-            <h3 className="mt-4 text-[15px] font-semibold text-slate-900">{title}</h3>
-            <p className="mt-1 text-[13.5px] leading-relaxed text-slate-500">{text}</p>
-            <p className="mt-4 text-[12.5px] text-slate-400">{meta}</p>
-          </Link>
-        ))}
-      </div>
-    </section>
+    <div className="min-w-0">
+      <p className="text-[12.5px] text-navy-300">{label}</p>
+      <p className="mt-2 flex items-baseline gap-1.5">
+        <span className={`display-num text-[56px] leading-[0.9] ${valid ? 'text-white' : 'text-navy-600'}`}>{valid ? value : '—'}</span>
+        {valid && <span className="text-[13px] text-navy-400">/100</span>}
+      </p>
+      <p className="mt-2.5 text-[12.5px]">
+        {valid ? (
+          <span className="inline-flex items-center gap-1.5 text-navy-200">
+            <span className="h-1.5 w-1.5 rounded-full" style={{ background: scoreTone(value).hex }} aria-hidden />
+            {scoreTone(value).label}
+          </span>
+        ) : (
+          <span className="text-navy-400">{empty}</span>
+        )}
+      </p>
+    </div>
   );
 }
 
-/* ------------------------------------------------------------------ */
-/*  Onboarding: progress driven by real usage                           */
-/* ------------------------------------------------------------------ */
-function Onboarding({ stats }) {
-  const steps = [
-    { to: '/analyzer', icon: FileSearch, title: 'Analyze your resume', text: 'Upload a PDF or DOCX and get a scored, section-by-section review.', done: (stats?.resumeAnalyses || 0) > 0, cta: 'Upload resume' },
-    { to: '/tailor', icon: Wand2, title: 'Tailor it to a real job', text: 'Paste a job description to see your match score and missing keywords.', done: (stats?.tailoredResumes || 0) > 0, cta: 'Tailor resume' },
-    { to: '/interview', icon: MessagesSquare, title: 'Rehearse an interview', text: 'Answer 3–10 questions for your target role and get coached on each one.', done: (stats?.interviewsCompleted || 0) + (stats?.interviewsInProgress || 0) > 0, cta: 'Start interview' },
-  ];
-  const completed = steps.filter((s) => s.done).length;
-  const nextIndex = steps.findIndex((s) => !s.done);
-
+function Snapshot({ data }) {
+  const s = data.stats;
   return (
-    <section aria-labelledby="onb-h" className="surface mb-10 grid overflow-hidden lg:grid-cols-[300px_1fr]">
-      <div className="border-b border-slate-100 bg-slate-50/70 p-6 lg:border-b-0 lg:border-r">
-        <p className="text-[13px] font-medium text-brand-600">Getting started</p>
-        <h2 id="onb-h" className="mt-2 text-[19px] font-semibold leading-snug">Set up your career workspace</h2>
-        <p className="mt-2 text-[13.5px] leading-relaxed text-slate-500">Three short steps. Each one uses your own resume, so the feedback gets more specific as you go.</p>
-        <div className="mt-6">
-          <div className="mb-2 flex justify-between text-[12.5px]">
-            <span className="text-slate-500">Progress</span>
-            <span className="tabular font-medium text-slate-700">
-              {completed} of {steps.length}
-            </span>
-          </div>
-          <div className="h-1.5 overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-valuenow={completed} aria-valuemin={0} aria-valuemax={steps.length} aria-label="Onboarding progress">
-            <div className="h-full rounded-full bg-brand-500 transition-[width] duration-500" style={{ width: `${(completed / steps.length) * 100}%` }} />
-          </div>
+    <div className="surface-ink relative isolate flex h-full flex-col overflow-hidden p-6 sm:p-7">
+      <NavyOrbit className="pointer-events-none absolute -right-36 -top-44 -z-10 h-[440px] w-[440px] opacity-90" />
+      <div className="flex items-center justify-between">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-navy-400">Readiness snapshot</p>
+        <Link to="/history" className="inline-flex items-center gap-1 text-[12.5px] text-navy-300 transition-colors hover:text-white">
+          History <ArrowUpRight className="h-3.5 w-3.5" aria-hidden />
+        </Link>
+      </div>
+      <div className="mt-6 grid grid-cols-2 gap-6 sm:divide-x sm:divide-white/10">
+        <Metric label="Latest resume score" value={s.latestResumeScore} empty="Run an analysis" />
+        <div className="sm:pl-6">
+          <Metric label="Interview average" value={s.averageInterviewScore} empty="Complete an interview" />
         </div>
       </div>
-      <ol className="divide-y divide-slate-100">
-        {steps.map(({ to, icon: Icon, title, text, done, cta }, i) => {
-          const isNext = i === nextIndex;
+      <div className="mt-7 flex-1">
+        <p className="mb-2 text-[12px] text-navy-400">Interview scores over time</p>
+        <TrendChart points={data.interviewScores} label="Interview scores" color="#7f9cf5" height={84} dark />
+      </div>
+      <p className="mt-5 border-t border-white/[0.08] pt-4 text-[12.5px] text-navy-400">
+        From {s.resumeAnalyses} {s.resumeAnalyses === 1 ? 'analysis' : 'analyses'}, {plural(s.tailoredResumes, 'tailored draft')} and {plural(s.interviewsCompleted, 'completed interview')}.
+      </p>
+    </div>
+  );
+}
+
+function Onboarding({ stats }) {
+  const done = STEPS.filter((st) => stepDone(stats, st.key)).length;
+  const next = STEPS.findIndex((st) => !stepDone(stats, st.key));
+  return (
+    <section aria-labelledby="onb-h" className="surface-ink relative isolate flex h-full flex-col overflow-hidden p-6 sm:p-7">
+      <NavyOrbit className="pointer-events-none absolute -right-36 -top-44 -z-10 h-[440px] w-[440px] opacity-90" />
+      <div className="flex items-center justify-between gap-4">
+        <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-navy-400">Getting started</p>
+        <p className="tabular text-[12.5px] text-navy-300">
+          {done} of {STEPS.length} done
+        </p>
+      </div>
+      <h2 id="onb-h" className="display mt-4 text-[26px] leading-tight !text-white">
+        Three steps to a sharper application
+      </h2>
+      <div className="mt-4 flex gap-1.5" role="progressbar" aria-valuenow={done} aria-valuemin={0} aria-valuemax={STEPS.length} aria-label="Onboarding progress">
+        {STEPS.map((st, i) => (
+          <span key={st.key} className={`h-1 flex-1 rounded-full ${i < done ? 'bg-brand-400' : 'bg-white/10'}`} />
+        ))}
+      </div>
+      <ol className="mt-6 flex-1 space-y-1">
+        {STEPS.map((st, i) => {
+          const isDone = stepDone(stats, st.key);
+          const isNext = i === next;
           return (
-            <li key={to} className={`flex flex-col gap-4 px-6 py-5 sm:flex-row sm:items-center ${isNext ? 'bg-brand-50/40' : ''}`}>
-              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-full ${done ? 'bg-emerald-50 text-emerald-600 ring-1 ring-inset ring-emerald-200' : isNext ? 'bg-white text-brand-600 ring-1 ring-inset ring-brand-200' : 'bg-white text-slate-400 ring-1 ring-inset ring-slate-200'}`}>
-                {done ? <Check className="h-4 w-4" strokeWidth={2.4} aria-label="Completed" /> : <Icon className="h-[17px] w-[17px]" strokeWidth={1.8} aria-hidden />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className={`text-[14.5px] font-medium ${done ? 'text-slate-400 line-through decoration-slate-300' : 'text-slate-900'}`}>
-                  <span className="tabular mr-1.5 text-slate-400">{i + 1}.</span>
-                  {title}
-                </p>
-                <p className="mt-0.5 text-[13.5px] text-slate-500">{text}</p>
-              </div>
-              {done ? (
-                <span className="text-[13px] font-medium text-emerald-600 sm:w-32 sm:text-right">Done</span>
-              ) : (
-                <Link
-                  to={to}
-                  className={`inline-flex h-9 shrink-0 items-center justify-center gap-1.5 rounded-lg px-3.5 text-[13px] font-medium transition-colors sm:w-36 ${isNext ? 'bg-brand-500 text-white shadow-[0_1px_2px_rgb(16_24_40/0.12)] hover:bg-brand-600' : 'border border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}
-                >
-                  {cta} <ArrowRight className="h-3.5 w-3.5" aria-hidden />
-                </Link>
-              )}
+            <li key={st.key}>
+              <Link to={st.to} className={`group flex items-center gap-4 rounded-[11px] px-3 py-3 transition-colors ${isNext ? 'bg-white/[0.07]' : 'hover:bg-white/[0.04]'}`}>
+                <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-full text-[12.5px] font-semibold ${isDone ? 'bg-emerald-500/15 text-emerald-300' : isNext ? 'bg-brand-500 text-white' : 'text-navy-400 ring-1 ring-inset ring-white/15'}`}>
+                  {isDone ? <Check className="h-4 w-4" strokeWidth={2.4} aria-label="Done" /> : i + 1}
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className={`block text-[14px] font-medium ${isDone ? 'text-navy-400 line-through decoration-navy-600' : 'text-white'}`}>{st.title}</span>
+                  <span className="block text-[12.5px] text-navy-400">{st.text}</span>
+                </span>
+                <ChevronRight className={`h-4 w-4 shrink-0 transition-transform group-hover:translate-x-0.5 ${isNext ? 'text-white' : 'text-navy-500'}`} aria-hidden />
+              </Link>
             </li>
           );
         })}
@@ -145,27 +151,211 @@ function Onboarding({ stats }) {
 }
 
 /* ------------------------------------------------------------------ */
-/*  Overview numbers                                                   */
+/*  Toolkit: three editorial columns on the page, not three boxes      */
 /* ------------------------------------------------------------------ */
-function Overview({ stats }) {
-  const items = [
-    ['Latest resume score', stats.latestResumeScore, '/100'],
-    ['Avg. interview score', stats.averageInterviewScore, '/100'],
-    ['Interviews completed', stats.interviewsCompleted, stats.interviewsInProgress ? `${stats.interviewsInProgress} in progress` : null],
-    ['Tailored resumes', stats.tailoredResumes, null],
+function Toolkit({ stats, onboarding }) {
+  const next = STEPS.findIndex((st) => !stepDone(stats, st.key));
+  const tools = [
+    { tool: 'analyzer', n: '01', to: '/analyzer', icon: FileSearch, title: 'Resume Analyzer', text: 'An overall score, a section-by-section breakdown and rewrites for weak bullet points.', key: 'resumeAnalyses', meta: stats.resumeAnalyses ? `${plural(stats.resumeAnalyses, 'report')} · latest ${stats.latestResumeScore ?? '—'}` : null },
+    { tool: 'tailor', n: '02', to: '/tailor', icon: Wand2, title: 'Resume Tailor', text: 'Rewrites your resume for one job description — reworded and reordered, never invented.', key: 'tailoredResumes', meta: stats.tailoredResumes ? plural(stats.tailoredResumes, 'tailored draft') : null },
+    { tool: 'interview', n: '03', to: '/interview', icon: MessagesSquare, title: 'Mock Interview', text: 'Role-specific questions one at a time, with scored feedback and a stronger version of each answer.', key: 'interviews', meta: stats.interviewsCompleted ? `${plural(stats.interviewsCompleted, 'interview')} · avg ${stats.averageInterviewScore ?? '—'}` : null },
   ];
   return (
-    <dl className="mb-10 grid grid-cols-2 gap-x-6 gap-y-6 lg:grid-cols-4">
-      {items.map(([label, value, suffix]) => (
-        <div key={label} className="border-l-2 border-slate-200 pl-4">
-          <dt className="text-[13px] text-slate-500">{label}</dt>
-          <dd className="mt-1 flex items-baseline gap-1.5">
-            <span className="tabular text-[30px] font-semibold leading-none tracking-[-0.02em] text-slate-900">{value ?? '—'}</span>
-            {value != null && suffix && <span className="text-[12.5px] text-slate-400">{suffix}</span>}
-          </dd>
+    <section aria-labelledby="tools-h" className="mb-14">
+      <SectionTitle id="tools-h">Your toolkit</SectionTitle>
+      <div className="grid gap-5 md:grid-cols-3">
+        {tools.map(({ tool, n, to, icon: Icon, title, text, key, meta }, i) => {
+          const done = stepDone(stats, key);
+          return (
+            <Link key={to} to={to} className="group surface flex flex-col overflow-hidden transition-[box-shadow,transform] duration-300 hover:-translate-y-1 hover:shadow-[var(--shadow-lift)]">
+              <div className="overflow-hidden p-2.5 pb-0">
+                <ToolArt tool={tool} className="block h-auto w-full rounded-[12px] transition-transform duration-500 group-hover:scale-[1.03]" />
+              </div>
+              <div className="flex flex-1 flex-col p-5 pt-4">
+                <div className="flex items-center justify-between">
+                  <span className="display-num text-[15px]" style={{ color: TOOL_THEME[tool].accent }}>
+                    {n}
+                  </span>
+                  {onboarding ? (
+                    done ? (
+                      <Badge tone="green">
+                        <Check className="h-3 w-3" strokeWidth={2.6} aria-hidden /> Done
+                      </Badge>
+                    ) : i === next ? (
+                      <Badge tone="sky">Next step</Badge>
+                    ) : (
+                      <Badge>Not started</Badge>
+                    )
+                  ) : (
+                    <span className={`grid h-8 w-8 place-items-center rounded-lg ring-1 ring-inset ${TOOL_THEME[tool].tile}`}>
+                      <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden />
+                    </span>
+                  )}
+                </div>
+                <h3 className="display mt-2 text-[22px] leading-tight">{title}</h3>
+                <p className="mt-2 flex-1 text-[13.5px] leading-relaxed text-slate-500">{text}</p>
+                <div className="mt-5 flex items-center justify-between border-t border-slate-100 pt-3.5 text-[12.5px]">
+                  <span className="text-slate-500">{meta || 'Not used yet'}</span>
+                  <span className="inline-flex items-center gap-1 font-medium text-slate-800 group-hover:text-brand-600">
+                    Open <ArrowRight className="h-3.5 w-3.5 transition-transform group-hover:translate-x-0.5" aria-hidden />
+                  </span>
+                </div>
+              </div>
+            </Link>
+          );
+        })}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/*  Lower workspace                                                    */
+/* ------------------------------------------------------------------ */
+function RecentWork({ activity }) {
+  return (
+    <section aria-labelledby="act-h">
+      <SectionTitle
+        id="act-h"
+        action={
+          <Link to="/history" className="link text-[13px]">
+            View all
+          </Link>
+        }
+      >
+        Recent work
+      </SectionTitle>
+      <ul className="surface divide-y divide-slate-100 overflow-hidden">
+        {activity.map((a) => {
+          const { icon: Icon, label, tool } = ACT[a.type];
+          const d = new Date(a.date);
+          return (
+            <li key={`${a.type}-${a.id}`}>
+              <Link to={activityLink(a)} className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-slate-50 sm:gap-5">
+                <span className="w-11 shrink-0 text-center leading-none">
+                  <span className="display-num block text-[24px] text-slate-900">{d.getDate()}</span>
+                  <span className="mt-1 block text-[10.5px] font-semibold uppercase tracking-[0.1em] text-slate-400">{d.toLocaleDateString(undefined, { month: 'short' })}</span>
+                </span>
+                <span className={`grid h-10 w-10 shrink-0 place-items-center rounded-xl ring-1 ring-inset ${TOOL_THEME[tool].tile}`}>
+                  <Icon className="h-[18px] w-[18px]" strokeWidth={1.7} aria-hidden />
+                </span>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-[14px] font-medium text-slate-900">{a.title}</p>
+                  <p className="mt-0.5 text-[12.5px] text-slate-500">{label}</p>
+                </div>
+                <ScoreBadge score={a.score} />
+                <ChevronRight className="h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-slate-500 max-sm:hidden" aria-hidden />
+              </Link>
+            </li>
+          );
+        })}
+      </ul>
+    </section>
+  );
+}
+
+function Progress({ data }) {
+  return (
+    <section aria-labelledby="prog-h">
+      <SectionTitle id="prog-h">Score history</SectionTitle>
+      <div className="surface grid gap-8 p-6 sm:grid-cols-2">
+        <div>
+          <p className="mb-4 flex items-center gap-2 text-[13px] font-medium text-slate-700">
+            <span className="h-2 w-2 rounded-full bg-navy-900" aria-hidden /> Resume analyses
+          </p>
+          <TrendChart points={data.resumeScores} label="Resume scores" color="#0d1628" />
         </div>
-      ))}
-    </dl>
+        <div>
+          <p className="mb-4 flex items-center gap-2 text-[13px] font-medium text-slate-700">
+            <span className="h-2 w-2 rounded-full bg-brand-500" aria-hidden /> Mock interviews
+          </p>
+          <TrendChart points={data.interviewScores} label="Interview scores" color="#2f57e4" />
+        </div>
+      </div>
+    </section>
+  );
+}
+
+function FocusNext({ recommendations, topics }) {
+  return (
+    <aside className="min-w-0 space-y-10">
+      <section aria-labelledby="focus-h">
+        <SectionTitle id="focus-h">Focus next</SectionTitle>
+        {recommendations.length ? (
+          <ol className="space-y-3">
+            {recommendations.map((r, i) => (
+              <li key={i} className={`surface flex gap-4 p-5 ${r.source === 'resume' ? 'border-l-[3px] border-l-brand-500' : 'border-l-[3px] border-l-emerald-600'}`}>
+                <span className={`display-num w-7 shrink-0 text-[22px] leading-none ${r.source === 'resume' ? 'text-brand-500' : 'text-emerald-600'}`}>{String(i + 1).padStart(2, '0')}</span>
+                <div className="min-w-0">
+                  <p className="text-[14.5px] font-medium leading-snug text-slate-900">{r.text}</p>
+                  {r.detail && <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{r.detail}</p>}
+                  <p className="mt-2 text-[11.5px] font-medium uppercase tracking-[0.08em] text-slate-400">From your latest {r.source === 'resume' ? 'resume analysis' : 'interview'}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        ) : (
+          <p className="text-[13.5px] leading-relaxed text-slate-500">Recommendations appear here after your first analysis or interview.</p>
+        )}
+      </section>
+
+      {topics.length > 0 && (
+        <section aria-labelledby="topics-h">
+          <SectionTitle id="topics-h">Topics to study</SectionTitle>
+          <ul className="surface-tint flex flex-wrap gap-2 p-4">
+            {topics.map((t) => (
+              <li key={t} className="chip">
+                {t}
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </aside>
+  );
+}
+
+const BANDS = [
+  ['80–100', 'Strong', '#13875c'],
+  ['60–79', 'Good', '#2f57e4'],
+  ['40–59', 'Needs work', '#c27606'],
+  ['0–39', 'Weak', '#c2412d'],
+];
+
+function Playbook() {
+  return (
+    <section aria-labelledby="pb-h" className="mt-14">
+      <SectionTitle id="pb-h">Career playbook</SectionTitle>
+      <div className="grid gap-5 md:grid-cols-3">
+        {TIPS.map((t) => (
+          <TipCard key={t.key} tip={t} />
+        ))}
+      </div>
+    </section>
+  );
+}
+
+function NewUserLower() {
+  return (
+    <div className="grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
+      <section aria-labelledby="act-h">
+        <SectionTitle id="act-h">Recent work</SectionTitle>
+        <EmptyState art icon={Inbox} title="Your work will collect here" description="Every analysis, tailored draft and interview is saved with its score, so you can reopen it and compare attempts over time." compact />
+      </section>
+      <section aria-labelledby="bands-h">
+        <SectionTitle id="bands-h">How scores read</SectionTitle>
+        <ul className="divide-y divide-slate-200">
+          {BANDS.map(([range, label, hex]) => (
+            <li key={label} className="flex items-center gap-3 py-3 text-[13.5px] first:pt-1">
+              <span className="h-2 w-2 rounded-full" style={{ background: hex }} aria-hidden />
+              <span className="flex-1 font-medium text-slate-800">{label}</span>
+              <span className="tabular text-slate-500">{range}</span>
+            </li>
+          ))}
+        </ul>
+        <p className="mt-3 text-[12.5px] leading-relaxed text-slate-500">Scores come only from your own resume and answers. If a file can’t be read, you get an error — never an estimate.</p>
+      </section>
+    </div>
   );
 }
 
@@ -173,148 +363,69 @@ export default function DashboardPage() {
   const { user } = useAuth();
   const { data, loading, error, reload } = useAsync(() => dashboardService.get(), []);
   const first = user?.name?.split(' ')[0];
-  const stats = data?.stats;
+  const s = data?.stats;
   const hasActivity = !!data?.activity.length;
-  const onboardingOpen = stats && (!stats.resumeAnalyses || !stats.tailoredResumes || !(stats.interviewsCompleted + stats.interviewsInProgress));
+  const brandNew = s && !s.resumeAnalyses && !s.tailoredResumes && !s.interviewsCompleted && !s.interviewsInProgress;
+  const onboarding = s && STEPS.some((st) => !stepDone(s, st.key));
+  const step = s && nextStep(s);
 
   return (
     <>
-      {/* Welcome */}
-      <section className="mb-10 flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        <div className="min-w-0">
-          <p className="text-[13px] text-slate-500">{today()}</p>
-          <h1 className="mt-1.5 text-[30px] font-semibold leading-tight tracking-[-0.02em]">
-            {greeting()}, {first}
-          </h1>
-          <p className="mt-2 max-w-xl text-[15px] text-slate-500">{statusLine(stats)}</p>
-        </div>
-        <div className="flex shrink-0 gap-2">
-          <Link to="/analyzer" className="inline-flex h-10 items-center gap-2 rounded-lg bg-brand-500 px-4 text-sm font-medium text-white shadow-[0_1px_2px_rgb(16_24_40/0.12),inset_0_1px_0_rgb(255_255_255/0.12)] hover:bg-brand-600">
-            <FileSearch className="h-4 w-4" aria-hidden /> Analyze a resume
-          </Link>
-          <Link to="/tailor" className="inline-flex h-10 items-center rounded-lg border border-slate-300 bg-white px-4 text-sm font-medium text-slate-700 shadow-[0_1px_2px_rgb(16_24_40/0.05)] hover:bg-slate-50">
-            Tailor for a job
-          </Link>
-        </div>
-      </section>
-
       {error && (
         <div className="mb-8">
-          <ErrorState error={error} onRetry={reload} title="Could not load your dashboard" />
+          <ErrorState error={error} onRetry={reload} title="Could not load your workspace" />
         </div>
       )}
 
-      {loading && !data && (
-        <div className="space-y-6">
-          <Skeleton className="h-44" />
-          <Skeleton className="h-56" />
+      {/* Hero */}
+      <section className="mb-14 grid gap-8 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)] lg:gap-10">
+        <div className="flex min-w-0 flex-col">
+          <p className="eyebrow">{today()}</p>
+          <h1 className="display mt-4 text-[40px] leading-[1.04] sm:text-[52px]">
+            {greeting()},
+            <br />
+            <span className="italic text-brand-600">{first}</span>.
+          </h1>
+          <p className="mt-5 max-w-lg text-[16px] leading-relaxed text-slate-600">{s ? statusLine(s) : 'Loading your workspace…'}</p>
+
+          {step ? (
+            <div className="mt-auto pt-8">
+              <div className="surface flex flex-col gap-5 p-4 sm:flex-row sm:items-center sm:p-4 sm:pr-6">
+                <ToolArt tool={step.tool} className="h-auto w-full shrink-0 sm:w-[132px]" />
+                <div className="min-w-0 flex-1">
+                  <p className="eyebrow !text-brand-600">Recommended next</p>
+                  <p className="mt-1 text-[17px] font-semibold text-slate-900">{step.title}</p>
+                  <p className="mt-0.5 text-[13.5px] leading-relaxed text-slate-500">{step.why}</p>
+                </div>
+                <Button as={Link} to={step.to} variant="dark" size="lg" iconRight={ArrowRight} className="max-sm:w-full">
+                  {step.cta}
+                </Button>
+              </div>
+            </div>
+          ) : (
+            loading && <Skeleton className="mt-8 h-28" />
+          )}
         </div>
-      )}
+
+        <div className="min-w-0">{data ? brandNew ? <Onboarding stats={s} /> : <Snapshot data={data} /> : loading ? <Skeleton className="h-[380px]" /> : null}</div>
+      </section>
 
       {data && (
         <>
-          {hasActivity && <Overview stats={stats} />}
-          {onboardingOpen && <Onboarding stats={stats} />}
-          <Tools stats={stats} />
+          <Toolkit stats={s} onboarding={onboarding && !brandNew} />
 
-          {hasActivity && (
-            <div className="grid gap-8 lg:grid-cols-[minmax(0,1.65fr)_minmax(0,1fr)]">
-              <div className="min-w-0 space-y-8">
-                <section aria-labelledby="act-h">
-                  <div className="mb-3 flex items-baseline justify-between">
-                    <h2 id="act-h" className="text-[13px] font-medium text-slate-500">
-                      Recent activity
-                    </h2>
-                    <Link to="/history" className="text-[13px] font-medium text-brand-600 hover:text-brand-700">
-                      View history
-                    </Link>
-                  </div>
-                  <ul className="surface divide-y divide-slate-100 overflow-hidden">
-                    {data.activity.map((a) => {
-                      const Icon = ACT_ICON[a.type];
-                      return (
-                        <li key={`${a.type}-${a.id}`}>
-                          <Link to={activityLink(a)} className="flex items-center gap-3.5 px-5 py-3.5 transition-colors hover:bg-slate-50">
-                            <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-slate-100 text-slate-500">
-                              <Icon className="h-4 w-4" strokeWidth={1.8} aria-hidden />
-                            </span>
-                            <div className="min-w-0 flex-1">
-                              <p className="truncate text-[14px] text-slate-900">{a.title}</p>
-                              <p className="text-[12.5px] text-slate-500">
-                                {ACT_LABEL[a.type]} · {formatDateTime(a.date)}
-                              </p>
-                            </div>
-                            <ScoreBadge score={a.score} />
-                          </Link>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                </section>
-
-                <section aria-labelledby="prog-h">
-                  <h2 id="prog-h" className="mb-3 text-[13px] font-medium text-slate-500">
-                    Progress over time
-                  </h2>
-                  <Card>
-                    <div className="grid gap-8 sm:grid-cols-2">
-                      <div>
-                        <p className="mb-3 flex items-center gap-2 text-[13px] text-slate-600">
-                          <span className="h-2 w-2 rounded-full bg-slate-400" /> Resume score
-                        </p>
-                        <TrendChart points={data.resumeScores} label="Resume scores" color="#94a3b8" />
-                      </div>
-                      <div>
-                        <p className="mb-3 flex items-center gap-2 text-[13px] text-slate-600">
-                          <span className="h-2 w-2 rounded-full bg-brand-500" /> Interview score
-                        </p>
-                        <TrendChart points={data.interviewScores} label="Interview scores" color="#2f6bdc" />
-                      </div>
-                    </div>
-                  </Card>
-                </section>
+          {hasActivity ? (
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)] lg:gap-12">
+              <div className="min-w-0 space-y-12">
+                <RecentWork activity={data.activity} />
+                <Progress data={data} />
               </div>
-
-              <aside className="min-w-0 space-y-8">
-                <section aria-labelledby="focus-h">
-                  <h2 id="focus-h" className="mb-3 text-[13px] font-medium text-slate-500">
-                    What to work on next
-                  </h2>
-                  {data.recommendations.length ? (
-                    <ol className="space-y-3">
-                      {data.recommendations.map((r, i) => (
-                        <li key={i} className="surface flex gap-3.5 p-4">
-                          <span className={`mt-1.5 h-2 w-2 shrink-0 rounded-full ${r.source === 'resume' ? 'bg-brand-500' : 'bg-emerald-500'}`} aria-hidden />
-                          <div className="min-w-0">
-                            <p className="text-[14px] font-medium leading-snug text-slate-900">{r.text}</p>
-                            {r.detail && <p className="mt-1 text-[13px] leading-relaxed text-slate-500">{r.detail}</p>}
-                            <p className="mt-2 text-[12px] text-slate-400">From your latest {r.source === 'resume' ? 'resume analysis' : 'interview'}</p>
-                          </div>
-                        </li>
-                      ))}
-                    </ol>
-                  ) : (
-                    <p className="text-[13.5px] text-slate-500">Recommendations appear after your first analysis or interview.</p>
-                  )}
-                </section>
-
-                {data.topicsToStudy.length > 0 && (
-                  <section aria-labelledby="topics-h">
-                    <h2 id="topics-h" className="mb-3 text-[13px] font-medium text-slate-500">
-                      Topics to study
-                    </h2>
-                    <ul className="flex flex-wrap gap-2">
-                      {data.topicsToStudy.map((t) => (
-                        <li key={t} className="rounded-md bg-white px-2.5 py-1 text-[13px] text-slate-700 ring-1 ring-inset ring-slate-200">
-                          {t}
-                        </li>
-                      ))}
-                    </ul>
-                  </section>
-                )}
-              </aside>
+              <FocusNext recommendations={data.recommendations} topics={data.topicsToStudy} />
             </div>
+          ) : (
+            <NewUserLower />
           )}
+          <Playbook />
         </>
       )}
     </>

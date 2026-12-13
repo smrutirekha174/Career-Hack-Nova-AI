@@ -2,8 +2,8 @@
 const PDFDocument = require('pdfkit');
 const { Document, Packer, Paragraph } = require('docx');
 
-const SAMPLE_RESUME = `Priya Sharma
-priya.sharma@example.com | +91 90000 00000 | Bengaluru
+const SAMPLE_RESUME = `Smruti Rekha Nayak
+smruti.nayak@example.com | +91 90000 00000 | Bengaluru
 SUMMARY
 Final-year Computer Science student with internship experience building REST APIs in Node.js and React dashboards.
 SKILLS

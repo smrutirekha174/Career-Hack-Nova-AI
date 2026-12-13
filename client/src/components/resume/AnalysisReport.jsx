@@ -1,31 +1,38 @@
-import { Card, CardHeader } from '../ui/Card';
-import { ScoreRing } from '../ui/Score';
+import { ArrowRight, AlertTriangle } from 'lucide-react';
+import { SectionTitle } from '../ui/Card';
+import { ScoreRing, Badge } from '../ui/Score';
 import { scoreTone } from '../../utils/format';
 
-const PRIORITY = { high: 'text-red-600', medium: 'text-amber-600', low: 'text-slate-500' };
+const PRIORITY = { high: 'red', medium: 'amber', low: 'slate' };
 
-function Bullets({ items, empty }) {
+function Chips({ items, empty, kind = 'chip' }) {
   if (!items?.length) return <p className="text-[13px] text-slate-500">{empty}</p>;
   return (
-    <ul className="list-disc space-y-1 pl-4 text-[13.5px] leading-relaxed text-slate-700 marker:text-slate-400">
-      {items.map((s, i) => (
-        <li key={i}>{s}</li>
+    <ul className="flex flex-wrap gap-1.5">
+      {items.map((s) => (
+        <li key={s} className={kind}>
+          {s}
+        </li>
       ))}
     </ul>
   );
 }
 
-function Chips({ items, empty }) {
-  if (!items?.length) return <p className="text-[13px] text-slate-500">{empty}</p>;
+function Bullets({ items }) {
   return (
-    <p className="text-[13.5px] leading-relaxed text-slate-700">
-      {items.join(', ')}
-    </p>
+    <ul className="space-y-1.5 text-[13.5px] leading-relaxed text-slate-700">
+      {items.map((s, i) => (
+        <li key={i} className="flex gap-2.5">
+          <span className="mt-[9px] h-1 w-1 shrink-0 rounded-full bg-slate-400" aria-hidden />
+          <span>{s}</span>
+        </li>
+      ))}
+    </ul>
   );
 }
 
 /** Resume analysis report rendered from the validated AI result. */
-export default function AnalysisReport({ result }) {
+export default function AnalysisReport({ result, fileName }) {
   const r = result;
   const sections = [
     ['ATS compatibility', r.atsCompatibility, r.atsCompatibility.issues],
@@ -33,145 +40,146 @@ export default function AnalysisReport({ result }) {
     ['Skills', r.skills, null],
     ['Experience', r.experience, r.experience.suggestions],
     ['Education', r.education, r.education.suggestions],
-    ['Formatting & readability', r.formatting, r.formatting.suggestions],
+    ['Formatting', r.formatting, r.formatting.suggestions],
   ];
   const withSuggestions = sections.filter(([, , list]) => list?.length);
+  const tone = scoreTone(r.overallScore);
+  const strongest = [...sections].sort((a, b) => b[1].score - a[1].score)[0];
+  const weakest = [...sections].sort((a, b) => a[1].score - b[1].score)[0];
 
   return (
-    <div className="space-y-6">
-      {/* Summary + section scores */}
-      <Card className="!p-0">
-        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start">
-          <ScoreRing score={r.overallScore} size={140} label="Overall score" sublabel={scoreTone(r.overallScore).label} />
-          <p className="max-w-2xl text-[14px] leading-relaxed text-slate-700 sm:border-l sm:border-slate-200 sm:pl-5">{r.summary}</p>
-        </div>
-        <div className="overflow-x-auto border-t border-slate-200">
-          <table className="w-full min-w-[520px] table-fixed text-left text-[13px]">
-            <thead className="text-[12px] text-slate-500">
-              <tr>
-                <th className="w-[200px] px-5 py-2 font-normal">Section</th>
-                <th className="w-[130px] px-2 py-2 font-normal">Score</th>
-                <th className="px-5 py-2 font-normal">Assessment</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-slate-200 border-t border-slate-200">
-              {sections.map(([label, d]) => (
-                <tr key={label} className="align-top">
-                  <td className="whitespace-nowrap px-5 py-3 text-slate-800">{label}</td>
-                  <td className="px-2 py-3">
-                    <div className="flex w-24 items-center gap-2">
-                      <span className={`tabular w-6 font-medium ${scoreTone(d.score).text}`}>{d.score}</span>
-                      <span className="h-1 flex-1 rounded-full bg-slate-100">
-                        <span className="block h-full rounded-full" style={{ width: `${d.score}%`, background: scoreTone(d.score).hex }} />
-                      </span>
-                    </div>
-                  </td>
-                  <td className="px-5 py-3 leading-relaxed text-slate-600">{d.assessment}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      </Card>
-
-      {/* Recommendations */}
-      <Card>
-        <CardHeader title="Recommendations" subtitle="Ordered by impact" />
-        <ol className="divide-y divide-slate-200 border-t border-slate-200">
-          {r.recommendations.map((rec, i) => (
-            <li key={i} className="grid grid-cols-[24px_1fr] gap-x-3 py-3">
-              <span className="tabular pt-px text-[13px] text-slate-400">{i + 1}.</span>
+    <div className="space-y-12 animate-fade-in">
+      {/* Masthead: score + summary, then section scores in one panel */}
+      <section className="surface overflow-hidden" aria-label="Score summary">
+        <div className="grid gap-8 p-6 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-10">
+          <ScoreRing score={r.overallScore} size={164} stroke={10} label="Overall score" sublabel={tone.label} />
+          <div className="min-w-0 self-center">
+            {fileName && <p className="eyebrow mb-3">{fileName}</p>}
+            <p className="display text-[22px] leading-snug sm:text-[24px]">{r.summary}</p>
+            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-[13px]">
               <div>
-                <p className="text-[13.5px] font-medium text-slate-900">
-                  {rec.title} <span className={`ml-1 text-[12px] font-normal ${PRIORITY[rec.priority]}`}>{rec.priority} priority</span>
-                </p>
-                <p className="mt-0.5 text-[13px] leading-relaxed text-slate-600">{rec.detail}</p>
+                <dt className="text-slate-500">Strongest section</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
+                  {strongest[0]} <span className={`tabular ${scoreTone(strongest[1].score).text}`}>· {strongest[1].score}</span>
+                </dd>
               </div>
-            </li>
-          ))}
-        </ol>
-      </Card>
+              <div>
+                <dt className="text-slate-500">Needs most attention</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">
+                  {weakest[0]} <span className={`tabular ${scoreTone(weakest[1].score).text}`}>· {weakest[1].score}</span>
+                </dd>
+              </div>
+              <div>
+                <dt className="text-slate-500">Recommendations</dt>
+                <dd className="mt-0.5 font-medium text-slate-900">{r.recommendations.length}</dd>
+              </div>
+            </dl>
+          </div>
+        </div>
+        <dl className="grid gap-px border-t border-slate-200 bg-slate-200 sm:grid-cols-2 lg:grid-cols-3">
+          {sections.map(([label, d]) => {
+            const t = scoreTone(d.score);
+            return (
+              <div key={label} className="bg-slate-50 px-6 py-5">
+                <dt className="flex items-baseline justify-between gap-3">
+                  <span className="text-[13px] font-medium text-slate-700">{label}</span>
+                  <span className={`display-num text-[24px] leading-none ${t.text}`}>{d.score}</span>
+                </dt>
+                <div className="mt-2.5 h-1 overflow-hidden rounded-full bg-slate-200/70" aria-hidden>
+                  <div className="h-full rounded-full" style={{ width: `${d.score}%`, background: t.hex }} />
+                </div>
+                <dd className="mt-3 text-[12.5px] leading-relaxed text-slate-500">{d.assessment}</dd>
+              </div>
+            );
+          })}
+        </dl>
+      </section>
 
-      {/* Strengths vs gaps */}
-      <div className="grid gap-6 md:grid-cols-2">
-        <Card>
-          <CardHeader title="What your resume shows" />
-          <dl className="space-y-4">
-            <div>
-              <dt className="mb-1 text-[12.5px] text-slate-500">Technical skills</dt>
-              <dd>
-                <Chips items={r.skills.technicalSkills} empty="None identified" />
-              </dd>
+      {/* Plan + skills */}
+      <div className="grid gap-10 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)] lg:gap-12">
+        <section aria-labelledby="rec-h" className="min-w-0">
+          <SectionTitle id="rec-h">Recommendations, by impact</SectionTitle>
+          <ol className="divide-y divide-slate-200 border-b border-slate-200">
+            {r.recommendations.map((rec, i) => (
+              <li key={i} className="grid grid-cols-[40px_minmax(0,1fr)] gap-x-3 py-5 first:pt-2">
+                <span className="display-num text-[24px] leading-none text-slate-300">{String(i + 1).padStart(2, '0')}</span>
+                <div>
+                  <div className="flex flex-wrap items-center gap-2">
+                    <p className="text-[15px] font-semibold text-slate-900">{rec.title}</p>
+                    <Badge tone={PRIORITY[rec.priority]}>{rec.priority} priority</Badge>
+                  </div>
+                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-600">{rec.detail}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </section>
+
+        <aside aria-labelledby="skills-h" className="min-w-0">
+          <SectionTitle id="skills-h">Skills profile</SectionTitle>
+          <div className="surface-tint divide-y divide-slate-200">
+            <div className="p-5">
+              <p className="mb-2.5 text-[12.5px] font-medium text-slate-600">Technical skills shown</p>
+              <Chips items={r.skills.technicalSkills} empty="None identified" kind="chip-good" />
             </div>
-            <div>
-              <dt className="mb-1 text-[12.5px] text-slate-500">Soft skills evidenced</dt>
-              <dd>
-                <Chips items={r.skills.softSkills} empty="None identified" />
-              </dd>
+            <div className="p-5">
+              <p className="mb-2.5 text-[12.5px] font-medium text-slate-600">Soft skills evidenced</p>
+              <Chips items={r.skills.softSkills} empty="None clearly evidenced yet" />
             </div>
-            <div>
-              <dt className="mb-1 text-[12.5px] text-slate-500">Skills assessment</dt>
-              <dd className="text-[13.5px] leading-relaxed text-slate-600">{r.skills.assessment}</dd>
+            <div className="p-5">
+              <p className="mb-2.5 text-[12.5px] font-medium text-slate-600">Commonly expected, not found</p>
+              <Chips items={r.skills.gaps} empty="No obvious gaps" kind="chip-gap" />
             </div>
-          </dl>
-        </Card>
-        <Card>
-          <CardHeader title="What’s missing" />
-          <dl className="space-y-4">
-            <div>
-              <dt className="mb-1 text-[12.5px] text-slate-500">Commonly expected skills not found</dt>
-              <dd>
-                <Chips items={r.skills.gaps} empty="No obvious gaps" />
-              </dd>
+            <div className="p-5">
+              <p className="mb-2.5 text-[12.5px] font-medium text-slate-600">Missing information</p>
+              {r.missingInformation?.length ? <Bullets items={r.missingInformation} /> : <p className="text-[13px] text-slate-500">Your resume covers the essentials.</p>}
             </div>
-            <div>
-              <dt className="mb-1 text-[12.5px] text-slate-500">Missing information</dt>
-              <dd>
-                <Bullets items={r.missingInformation} empty="Your resume covers the essentials." />
-              </dd>
-            </div>
-          </dl>
-        </Card>
+            <p className="p-5 text-[12.5px] leading-relaxed text-slate-500">{r.skills.assessment}</p>
+          </div>
+        </aside>
       </div>
 
-      {/* Suggestions by section */}
+      {/* Bullet rewrites: before → after */}
+      {r.weakBulletPoints.length > 0 && (
+        <section aria-labelledby="bul-h">
+          <SectionTitle id="bul-h">Bullet points, rewritten</SectionTitle>
+          <div className="surface divide-y divide-slate-100">
+            {r.weakBulletPoints.map((b, i) => (
+              <div key={i} className="grid gap-4 p-5 sm:p-6 md:grid-cols-[minmax(0,1fr)_28px_minmax(0,1fr)] md:items-start md:gap-5">
+                <div>
+                  <p className="eyebrow mb-2">Before</p>
+                  <p className="text-[14px] leading-relaxed text-slate-500 line-through decoration-slate-300">{b.original}</p>
+                  <p className="mt-2.5 flex items-start gap-1.5 text-[12.5px] text-amber-800">
+                    <AlertTriangle className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden /> {b.issue}
+                  </p>
+                </div>
+                <ArrowRight className="hidden h-5 w-5 self-center text-slate-300 md:block" aria-hidden />
+                <div className="rounded-[10px] bg-emerald-50/60 p-4 ring-1 ring-inset ring-emerald-200/60">
+                  <p className="eyebrow mb-2 !text-emerald-700">After</p>
+                  <p className="text-[14px] leading-relaxed text-slate-900">{b.improved}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+          <p className="mt-3 text-[12.5px] text-slate-500">Rewrites keep your facts. Replace any [placeholders] with your real numbers.</p>
+        </section>
+      )}
+
+      {/* Section suggestions */}
       {withSuggestions.length > 0 && (
-        <Card>
-          <CardHeader title="Suggestions by section" />
-          <div className="divide-y divide-slate-200 border-t border-slate-200">
-            {withSuggestions.map(([label, , list]) => (
-              <div key={label} className="grid gap-2 py-3.5 sm:grid-cols-[200px_1fr] sm:gap-6">
-                <p className="text-[13.5px] text-slate-800">{label}</p>
+        <section aria-labelledby="sug-h">
+          <SectionTitle id="sug-h">Suggestions by section</SectionTitle>
+          <div className="divide-y divide-slate-200 border-b border-slate-200">
+            {withSuggestions.map(([label, d, list]) => (
+              <div key={label} className="grid gap-3 py-5 first:pt-2 sm:grid-cols-[220px_minmax(0,1fr)] sm:gap-8">
+                <p className="flex items-baseline gap-2 text-[14px] font-medium text-slate-900">
+                  {label} <span className={`tabular text-[12.5px] ${scoreTone(d.score).text}`}>{d.score}</span>
+                </p>
                 <Bullets items={list} />
               </div>
             ))}
           </div>
-        </Card>
-      )}
-
-      {/* Bullet rewrites */}
-      {r.weakBulletPoints.length > 0 && (
-        <Card className="!p-0">
-          <div className="px-5 pb-3 pt-4">
-            <h3 className="text-[14px] font-semibold">Weak bullet points</h3>
-            <p className="mt-0.5 text-[13px] text-slate-500">Rewrites keep your facts. Replace [placeholders] with real numbers.</p>
-          </div>
-          <div className="divide-y divide-slate-200 border-t border-slate-200">
-            {r.weakBulletPoints.map((b, i) => (
-              <div key={i} className="grid gap-3 px-5 py-3.5 md:grid-cols-2 md:gap-6">
-                <div>
-                  <p className="mb-1 text-[12px] text-slate-500">Original</p>
-                  <p className="text-[13.5px] text-slate-600 line-through decoration-slate-300">{b.original}</p>
-                  <p className="mt-1.5 text-[12.5px] text-amber-700">{b.issue}</p>
-                </div>
-                <div>
-                  <p className="mb-1 text-[12px] text-slate-500">Suggested</p>
-                  <p className="text-[13.5px] text-slate-900">{b.improved}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </Card>
+        </section>
       )}
     </div>
   );

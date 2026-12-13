@@ -1,14 +1,17 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { ArrowRight, Menu, X, Check } from 'lucide-react';
+import { ArrowRight, Menu, X, Check, ShieldCheck, Target, Lock } from 'lucide-react';
 import Logo from '../components/Logo';
+import Button from '../components/ui/Button';
 import ProductPreview from '../components/landing/ProductPreview';
+import { ToolArt, NavyOrbit, UploadArt, ReviewArt, PracticeArt, HeroArt } from '../components/art/Art';
+import { TIPS, TipCard } from '../components/cards/TipCards';
 import { useAuth } from '../context/AuthContext';
 
 const NAV = [
-  ['Features', '#features'],
+  ['Toolkit', '#features'],
   ['How it works', '#how-it-works'],
-  ['About', '#about'],
+  ['Principles', '#about'],
 ];
 
 const FEATURES = [
@@ -44,12 +47,12 @@ const PRINCIPLES = [
 function Nav({ authed }) {
   const [open, setOpen] = useState(false);
   return (
-    <header className="sticky top-0 z-40 border-b border-slate-200 bg-ink-900/95">
-      <div className="mx-auto flex h-14 max-w-[1080px] items-center gap-8 px-5">
+    <header className="sticky top-0 z-40 border-b border-slate-200/70 bg-paper/85 backdrop-blur-md">
+      <div className="mx-auto flex h-16 max-w-[1160px] items-center gap-10 px-5 sm:px-8">
         <Link to="/" aria-label="CareerPilot home">
           <Logo />
         </Link>
-        <nav className="hidden items-center gap-6 md:flex" aria-label="Primary">
+        <nav className="hidden items-center gap-7 md:flex" aria-label="Primary">
           {NAV.map(([label, href]) => (
             <a key={href} href={href} className="text-[13.5px] text-slate-600 transition-colors hover:text-slate-900">
               {label}
@@ -58,39 +61,39 @@ function Nav({ authed }) {
         </nav>
         <div className="ml-auto hidden items-center gap-2 md:flex">
           {authed ? (
-            <Link to="/dashboard" className="inline-flex h-8 items-center rounded-md bg-brand-500 px-3 text-[13px] font-medium text-white hover:bg-slate-800">
-              Open dashboard
-            </Link>
+            <Button as={Link} to="/dashboard" variant="dark" size="sm" iconRight={ArrowRight}>
+              Open workspace
+            </Button>
           ) : (
             <>
-              <Link to="/login" className="inline-flex h-8 items-center rounded-md px-3 text-[13px] text-slate-700 hover:text-slate-900">
+              <Button as={Link} to="/login" variant="ghost" size="sm">
                 Log in
-              </Link>
-              <Link to="/register" className="inline-flex h-8 items-center rounded-md bg-brand-500 px-3 text-[13px] font-medium text-white hover:bg-slate-800">
+              </Button>
+              <Button as={Link} to="/register" variant="dark" size="sm">
                 Get started
-              </Link>
+              </Button>
             </>
           )}
         </div>
-        <button className="ml-auto grid h-8 w-8 place-items-center rounded-md text-slate-600 hover:bg-slate-100 md:hidden" onClick={() => setOpen((o) => !o)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
-          {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
+        <button className="ml-auto grid h-9 w-9 place-items-center rounded-lg text-slate-700 hover:bg-slate-900/[0.05] md:hidden" onClick={() => setOpen((o) => !o)} aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open}>
+          {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
       </div>
       {open && (
         <div className="border-t border-slate-200 px-5 py-3 md:hidden">
           {NAV.map(([label, href]) => (
-            <a key={href} href={href} onClick={() => setOpen(false)} className="block py-2 text-sm text-slate-700">
+            <a key={href} href={href} onClick={() => setOpen(false)} className="block py-2.5 text-[15px] text-slate-700">
               {label}
             </a>
           ))}
           <div className="mt-2 flex gap-2 border-t border-slate-200 pt-3">
-            <Link to={authed ? '/dashboard' : '/login'} className="flex-1 rounded-md border border-slate-200 py-2 text-center text-sm text-slate-800">
-              {authed ? 'Dashboard' : 'Log in'}
-            </Link>
+            <Button as={Link} to={authed ? '/dashboard' : '/login'} variant="secondary" className="flex-1">
+              {authed ? 'Workspace' : 'Log in'}
+            </Button>
             {!authed && (
-              <Link to="/register" className="flex-1 rounded-md bg-brand-500 py-2 text-center text-sm font-medium text-white">
+              <Button as={Link} to="/register" variant="dark" className="flex-1">
                 Get started
-              </Link>
+              </Button>
             )}
           </div>
         </div>
@@ -110,41 +113,65 @@ export default function LandingPage() {
 
       <main>
         {/* Hero */}
-        <section className="mx-auto max-w-[1080px] px-5 pb-16 pt-16 sm:pt-20">
-          <div className="max-w-[640px]">
-            <h1 className="text-[34px] font-semibold leading-[1.15] tracking-[-0.02em] sm:text-[44px]">Resume feedback and interview practice, based on your actual experience.</h1>
-            <p className="mt-5 text-[16px] leading-relaxed text-slate-600">
-              CareerPilot reviews your resume, adapts it to a specific job description and runs realistic mock interviews — with feedback that points to what you actually wrote.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link to={to('/tailor')} className="inline-flex h-10 items-center gap-2 rounded-md bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600">
-                Build my resume <ArrowRight className="h-4 w-4" aria-hidden />
-              </Link>
-              <Link to={to('/interview')} className="inline-flex h-10 items-center rounded-md border border-slate-200 px-4 text-sm font-medium text-slate-800 hover:bg-slate-100">
-                Try a mock interview
-              </Link>
+        <section className="relative">
+          <div className="mx-auto max-w-[1160px] px-5 pb-20 pt-16 sm:px-8 sm:pt-24">
+            <div className="grid gap-10 lg:grid-cols-[minmax(0,1.35fr)_minmax(0,1fr)] lg:items-end">
+              <div>
+                <p className="eyebrow">Resume review · Job tailoring · Interview practice</p>
+                <h1 className="display mt-6 text-[44px] leading-[1.02] sm:text-[64px] lg:text-[76px]">
+                  Your resume, <span className="italic text-brand-600">sharpened.</span>
+                  <br />
+                  Your interview, <span className="italic text-brand-600">rehearsed.</span>
+                </h1>
+              </div>
+              <div className="lg:pb-3">
+                <p className="text-[17px] leading-relaxed text-slate-600">
+                  CareerPilot reviews your resume, rewrites it for a specific job without inventing anything, and runs mock interviews that coach you on what you actually said.
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <Button as={Link} to={to('/analyzer')} variant="dark" size="lg" iconRight={ArrowRight}>
+                    {authed ? 'Analyze a resume' : 'Create free account'}
+                  </Button>
+                  <Button as={Link} to={to('/interview')} variant="secondary" size="lg">
+                    Try a mock interview
+                  </Button>
+                </div>
+                <p className="mt-5 text-[12.5px] text-slate-500">Free · PDF and DOCX · Files are read in memory, never stored</p>
+              </div>
             </div>
-            <p className="mt-5 text-[13px] text-slate-500">Free · PDF and DOCX · Analysis by Google Gemini</p>
           </div>
-          <div className="mt-14">
-            <ProductPreview />
+          <div className="relative">
+            <div className="absolute inset-x-0 bottom-0 top-1/2 bg-navy-900" aria-hidden />
+            <div className="relative mx-auto max-w-[1160px] px-5 sm:px-8">
+              <div className="rounded-[26px] bg-white/50 p-2 ring-1 ring-slate-900/[0.06] backdrop-blur-sm sm:p-2.5">
+                <ProductPreview />
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* Features */}
-        <section id="features" className="scroll-mt-16 border-t border-slate-200">
-          <div className="mx-auto max-w-[1080px] px-5 py-16">
-            <h2 className="text-[13px] font-medium text-slate-500">Features</h2>
-            <p className="mt-2 max-w-xl text-[24px] font-semibold leading-snug tracking-[-0.01em] text-slate-900">Three tools that work from the same source: your resume.</p>
-            <div className="mt-10 grid gap-10 md:grid-cols-3 md:gap-8">
-              {FEATURES.map(({ title, text, points }) => (
-                <article key={title} className="border-t border-slate-200 pt-5">
-                  <h3 className="text-[15px] font-semibold">{title}</h3>
-                  <p className="mt-2 text-[13.5px] leading-relaxed text-slate-600">{text}</p>
-                  <ul className="mt-4 space-y-1.5">
+        {/* Features on navy */}
+        <section id="features" className="relative isolate scroll-mt-16 overflow-hidden bg-navy-900 text-navy-200">
+          <NavyOrbit className="pointer-events-none absolute -right-48 top-10 -z-10 h-[640px] w-[640px] opacity-70" />
+          <div className="mx-auto max-w-[1160px] px-5 pb-24 pt-20 sm:px-8">
+            <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.4fr)] lg:items-end">
+              <div>
+                <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-navy-400">The toolkit</p>
+                <h2 className="display mt-4 text-[34px] leading-tight !text-white sm:text-[42px]">Three tools, one source of truth: your resume.</h2>
+              </div>
+              <p className="text-[15px] leading-relaxed text-navy-300 lg:pb-2">Each tool reads the same document, so the analysis, the tailored draft and the interview questions all refer to what you’ve really done.</p>
+            </div>
+            <div className="mt-14 grid gap-12 md:-mx-8 md:grid-cols-3 md:gap-0 md:divide-x md:divide-white/10">
+              {FEATURES.map(({ title, text, points }, i) => (
+                <article key={title} className="md:px-8">
+                  <ToolArt tool={['analyzer', 'tailor', 'interview'][i]} className="mb-7 block h-auto w-full rounded-[18px]" />
+                  <span className="display-num text-[15px] text-brand-300">0{i + 1}</span>
+                  <h3 className="display mt-3 text-[26px] !text-white">{title}</h3>
+                  <p className="mt-3 text-[14px] leading-relaxed text-navy-300">{text}</p>
+                  <ul className="mt-6 space-y-2.5 border-t border-white/10 pt-5">
                     {points.map((p) => (
-                      <li key={p} className="flex items-start gap-2 text-[13px] text-slate-700">
-                        <Check className="mt-[3px] h-3.5 w-3.5 shrink-0 text-slate-500" aria-hidden /> {p}
+                      <li key={p} className="flex items-start gap-2.5 text-[13.5px] text-navy-200">
+                        <Check className="mt-[3px] h-3.5 w-3.5 shrink-0 text-brand-300" aria-hidden /> {p}
                       </li>
                     ))}
                   </ul>
@@ -155,68 +182,108 @@ export default function LandingPage() {
         </section>
 
         {/* How it works */}
-        <section id="how-it-works" className="scroll-mt-16 border-t border-slate-200 bg-ink-950">
-          <div className="mx-auto max-w-[1080px] px-5 py-16">
-            <h2 className="text-[13px] font-medium text-slate-500">How it works</h2>
-            <ol className="mt-8 grid gap-8 md:grid-cols-3">
-              {STEPS.map(([title, text], i) => (
-                <li key={title}>
-                  <span className="tabular text-[13px] text-slate-400">0{i + 1}</span>
-                  <h3 className="mt-2 text-[15px] font-semibold">{title}</h3>
-                  <p className="mt-1.5 text-[13.5px] leading-relaxed text-slate-600">{text}</p>
-                </li>
-              ))}
+        <section id="how-it-works" className="scroll-mt-16">
+          <div className="mx-auto max-w-[1160px] px-5 py-24 sm:px-8">
+            <p className="eyebrow">How it works</p>
+            <h2 className="display mt-4 max-w-xl text-[34px] leading-tight sm:text-[40px]">From upload to interview-ready in three steps.</h2>
+            <ol className="mt-14 grid gap-6 md:grid-cols-3">
+              {STEPS.map(([title, text], i) => {
+                const StepArt = [UploadArt, ReviewArt, PracticeArt][i];
+                return (
+                  <li key={title} className="surface flex flex-col overflow-hidden">
+                    <div className="p-2.5 pb-0">
+                      <StepArt className="block h-auto w-full rounded-[10px]" />
+                    </div>
+                    <div className="flex items-start gap-4 p-6">
+                      <span className="display-num grid h-10 w-10 shrink-0 place-items-center rounded-full bg-navy-900 text-[18px] text-white">{i + 1}</span>
+                      <div>
+                        <h3 className="text-[17px] font-semibold">{title}</h3>
+                        <p className="mt-1.5 text-[14px] leading-relaxed text-slate-600">{text}</p>
+                      </div>
+                    </div>
+                  </li>
+                );
+              })}
             </ol>
           </div>
         </section>
 
-        {/* About / principles */}
-        <section id="about" className="scroll-mt-16 border-t border-slate-200">
-          <div className="mx-auto grid max-w-[1080px] gap-10 px-5 py-16 md:grid-cols-[1fr_1.4fr]">
+        {/* Principles */}
+        <section id="about" className="scroll-mt-16 border-t border-slate-200 bg-white">
+          <div className="mx-auto grid max-w-[1160px] gap-12 px-5 py-24 sm:px-8 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
             <div>
-              <h2 className="text-[13px] font-medium text-slate-500">About</h2>
-              <p className="mt-2 text-[24px] font-semibold leading-snug tracking-[-0.01em] text-slate-900">Built to be honest about what your resume says.</p>
-              <p className="mt-4 text-[13.5px] leading-relaxed text-slate-600">CareerPilot is the final capstone project of Cohort 1 of the USBM × Mohs10 AI training program.</p>
+              <p className="eyebrow">Principles</p>
+              <h2 className="display mt-4 text-[34px] leading-tight">Built to be honest about what your resume says.</h2>
+              <p className="mt-5 text-[14px] leading-relaxed text-slate-600">CareerPilot is the capstone project of Cohort 1 of the USBM × Mohs10 AI training program.</p>
             </div>
-            <dl className="divide-y divide-slate-200 border-y border-slate-200">
-              {PRINCIPLES.map(([t, d]) => (
-                <div key={t} className="grid gap-1 py-5 sm:grid-cols-[180px_1fr] sm:gap-6">
-                  <dt className="text-[14px] font-medium text-slate-900">{t}</dt>
-                  <dd className="text-[13.5px] leading-relaxed text-slate-600">{d}</dd>
-                </div>
-              ))}
+            <dl className="grid gap-4 sm:grid-cols-2">
+              {PRINCIPLES.map(([t, d], i) => {
+                const Icon = [ShieldCheck, Target, Lock][i];
+                const tone = ['bg-brand-50 text-brand-600 ring-brand-100', 'bg-orange-50 text-orange-600 ring-orange-100', 'bg-emerald-50 text-emerald-700 ring-emerald-100'][i];
+                return (
+                  <div key={t} className={`rounded-[var(--radius-card)] border border-slate-200 bg-paper p-6 ${i === 2 ? 'sm:col-span-2' : ''}`}>
+                    <span className={`grid h-10 w-10 place-items-center rounded-xl ring-1 ring-inset ${tone}`}>
+                      <Icon className="h-5 w-5" strokeWidth={1.7} aria-hidden />
+                    </span>
+                    <dt className="display mt-5 text-[20px] leading-snug">{t}</dt>
+                    <dd className="mt-2 text-[14px] leading-relaxed text-slate-600">{d}</dd>
+                  </div>
+                );
+              })}
             </dl>
           </div>
         </section>
 
-        {/* CTA */}
+        {/* Playbook */}
         <section className="border-t border-slate-200">
-          <div className="mx-auto flex max-w-[1080px] flex-col gap-5 px-5 py-14 sm:flex-row sm:items-center sm:justify-between">
-            <div>
-              <p className="text-[20px] font-semibold text-slate-900">Start with your resume.</p>
-              <p className="mt-1 text-[13.5px] text-slate-600">Create an account and get your first report in about a minute.</p>
+          <div className="mx-auto max-w-[1160px] px-5 pt-24 sm:px-8">
+            <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
+              <div>
+                <p className="eyebrow">The playbook</p>
+                <h2 className="display mt-4 max-w-xl text-[34px] leading-tight sm:text-[40px]">Small habits that make applications stronger.</h2>
+              </div>
+              <p className="max-w-sm text-[14px] leading-relaxed text-slate-600">The same advice the coach gives you, built into every tool — so you practise it, not just read it.</p>
             </div>
-            <Link to={authed ? '/analyzer' : '/register'} className="inline-flex h-10 items-center gap-2 self-start rounded-md bg-brand-500 px-4 text-sm font-medium text-white hover:bg-brand-600 sm:self-auto">
-              {authed ? 'Analyze a resume' : 'Create free account'} <ArrowRight className="h-4 w-4" aria-hidden />
-            </Link>
+            <div className="mt-12 grid gap-6 md:grid-cols-3">
+              {TIPS.map((t) => (
+                <TipCard key={t.key} tip={{ ...t, to: authed ? t.to : '/register' }} />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* CTA */}
+        <section className="px-5 py-20 sm:px-8">
+          <div className="relative isolate mx-auto flex max-w-[1160px] flex-col gap-8 overflow-hidden rounded-[22px] bg-navy-900 px-8 py-14 sm:px-14 md:flex-row md:items-center md:justify-between">
+            <NavyOrbit className="pointer-events-none absolute -right-16 -top-48 -z-10 h-[520px] w-[520px]" />
+            <div>
+              <h2 className="display text-[32px] leading-tight !text-white sm:text-[40px]">
+                Start with your <span className="italic text-brand-300">resume.</span>
+              </h2>
+              <p className="mt-3 text-[15px] text-navy-300">Create an account and get your first scored report in about a minute.</p>
+            </div>
+            <HeroArt className="pointer-events-none absolute -bottom-8 right-[270px] hidden h-[230px] w-auto opacity-90 xl:block" />
+            <Button as={Link} to={authed ? '/analyzer' : '/register'} size="lg" iconRight={ArrowRight} className="relative self-start md:self-auto">
+              {authed ? 'Analyze a resume' : 'Create free account'}
+            </Button>
           </div>
         </section>
       </main>
 
       <footer className="border-t border-slate-200">
-        <div className="mx-auto flex max-w-[1080px] flex-col gap-4 px-5 py-8 text-[13px] text-slate-500 sm:flex-row sm:items-center sm:justify-between">
-          <div className="flex items-center gap-3">
+        <div className="mx-auto flex max-w-[1160px] flex-col gap-5 px-5 py-10 text-[13px] text-slate-500 sm:flex-row sm:items-center sm:justify-between sm:px-8">
+          <div className="flex items-center gap-4">
             <Logo />
-            <span className="hidden sm:inline">AI Resume Tailor & Mock Interview Coach</span>
+            <span className="hidden text-slate-400 sm:inline">AI Resume Tailor & Mock Interview Coach</span>
           </div>
-          <nav className="flex flex-wrap gap-x-5 gap-y-1" aria-label="Footer">
+          <nav className="flex flex-wrap gap-x-6 gap-y-1" aria-label="Footer">
             {NAV.map(([label, href]) => (
-              <a key={href} href={href} className="hover:text-slate-800">
+              <a key={href} href={href} className="hover:text-slate-900">
                 {label}
               </a>
             ))}
-            <Link to={authed ? '/dashboard' : '/login'} className="hover:text-slate-800">
-              {authed ? 'Dashboard' : 'Log in'}
+            <Link to={authed ? '/dashboard' : '/login'} className="hover:text-slate-900">
+              {authed ? 'Workspace' : 'Log in'}
             </Link>
           </nav>
         </div>

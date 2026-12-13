@@ -1,9 +1,9 @@
 export function scoreTone(score) {
-  if (typeof score !== 'number') return { hex: '#94a3b8', hex2: '#94a3b8', text: 'text-slate-500', badge: 'slate', label: 'N/A' };
-  if (score >= 80) return { hex: '#0f9f6e', hex2: '#0f9f6e', text: 'text-emerald-700', badge: 'green', label: 'Strong' };
-  if (score >= 60) return { hex: '#2f6bdc', hex2: '#2f6bdc', text: 'text-slate-900', badge: 'slate', label: 'Good' };
-  if (score >= 40) return { hex: '#d97706', hex2: '#d97706', text: 'text-amber-700', badge: 'amber', label: 'Needs work' };
-  return { hex: '#dc2626', hex2: '#dc2626', text: 'text-red-600', badge: 'red', label: 'Weak' };
+  if (typeof score !== 'number') return { hex: '#a3a9b5', hex2: '#a3a9b5', text: 'text-slate-500', bg: 'bg-slate-100', badge: 'slate', label: 'N/A' };
+  if (score >= 80) return { hex: '#13875c', hex2: '#13875c', text: 'text-emerald-700', bg: 'bg-emerald-50', badge: 'green', label: 'Strong' };
+  if (score >= 60) return { hex: '#2f57e4', hex2: '#2f57e4', text: 'text-brand-700', bg: 'bg-brand-50', badge: 'sky', label: 'Good' };
+  if (score >= 40) return { hex: '#c27606', hex2: '#c27606', text: 'text-amber-700', bg: 'bg-amber-50', badge: 'amber', label: 'Needs work' };
+  return { hex: '#c2412d', hex2: '#c2412d', text: 'text-red-700', bg: 'bg-red-50', badge: 'red', label: 'Weak' };
 }
 
 export const formatDate = (d) =>

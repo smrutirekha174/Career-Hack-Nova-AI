@@ -400,7 +400,7 @@ To keep every page consistent, there are reusable components in `components/ui/`
 | `Dialog` (`ConfirmDialog`) | The "Delete this?" confirmation popup |
 | `Steps`, `Tooltip` | Step indicator (Upload → Review → Report), hover labels |
 
-Colours and fonts are defined once in `client/src/index.css`: a light theme with a soft grey page background, white content surfaces, deep charcoal text, muted slate secondary text, subtle grey borders and one professional blue accent (no gradients, glows or glass effects). The font is Inter. Score colours are consistent everywhere: **green ≥ 80, blue/neutral ≥ 60, amber ≥ 40, red below 40**.
+Colours and fonts are defined once in `client/src/index.css`. The look is an editorial "career workspace": a warm off-white paper background, white content panels, a deep navy sidebar and navy highlight panels, and one cobalt-blue accent. Headings and key numbers use the serif font **Fraunces**; everything else uses **Inter** (both are bundled with the app in `client/src/assets/fonts`, so nothing is loaded from Google at runtime). Each tool has its own accent for icons and illustrations — Analyzer cobalt, Tailor orange, Interview green. The illustrations are original SVG drawings in `client/src/components/art/Art.jsx` (no downloaded images); they are decorative and never show real scores. Score colours are consistent everywhere: **green ≥ 80, blue ≥ 60, amber ≥ 40, red below 40**.
 
 **Accessibility:** every input has a label, buttons have readable names for screen readers, focus outlines are visible, dialogs close with Esc, and animations are reduced if the user's system asks for less motion.
 

@@ -1,44 +1,116 @@
 @import 'tailwindcss';
 
 /* ------------------------------------------------------------------ */
-/*  Design tokens: light, neutral surfaces + one professional blue     */
+/*  Fonts (self-hosted, latin subset)                                  */
+/* ------------------------------------------------------------------ */
+@font-face {
+  font-family: 'Fraunces';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/fraunces-var.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Fraunces';
+  font-style: italic;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/fraunces-var-italic.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'Inter';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 100 900;
+  src: url('./assets/fonts/inter-var.woff2') format('woff2-variations');
+}
+@font-face {
+  font-family: 'JetBrains Mono';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('./assets/fonts/jbmono-400.woff2') format('woff2');
+}
+
+/* ------------------------------------------------------------------ */
+/*  CareerPilot design tokens                                          */
+/*  Paper workspace · deep ink navigation · one cobalt accent          */
 /* ------------------------------------------------------------------ */
 @theme {
   --font-sans: 'Inter', ui-sans-serif, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
-  --font-display: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --font-display: 'Fraunces', ui-serif, Georgia, 'Times New Roman', serif;
   --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
 
-  /* Surfaces (named "ink" for history; now light) */
-  --color-ink-950: #ffffff; /* inputs, editors */
-  --color-ink-900: #f6f7f9; /* page background */
-  --color-ink-850: #ffffff; /* content surfaces */
-  --color-ink-800: #ffffff; /* raised surfaces (menus, dialogs) */
-  --color-ink-700: #eef1f5;
-  --color-ink-600: #e2e7ee;
+  /* Neutrals: warm paper greys for surfaces and lines, cool ink greys for text */
+  --color-slate-50: #faf9f6;
+  --color-slate-100: #f2f0ea;
+  --color-slate-200: #e6e3db;
+  --color-slate-300: #d4d0c6;
+  --color-slate-400: #8d94a2;
+  --color-slate-500: #636b7a;
+  --color-slate-600: #4a5262;
+  --color-slate-700: #343b49;
+  --color-slate-800: #222836;
+  --color-slate-900: #121723;
 
-  /* Single accent: restrained professional blue */
-  --color-brand-50: #f0f5ff;
-  --color-brand-100: #dfe9fd;
-  --color-brand-200: #c0d4fb;
-  --color-brand-300: #91b3f6;
-  --color-brand-400: #5d8bec;
-  --color-brand-500: #2f6bdc;
-  --color-brand-600: #2456ba;
-  --color-brand-700: #1d4493;
+  /* Page + surfaces (legacy "ink" names kept for compatibility) */
+  --color-paper: #f5f3ee;
+  --color-ink-950: #ffffff;
+  --color-ink-900: #f5f3ee;
+  --color-ink-850: #ffffff;
+  --color-ink-800: #ffffff;
+  --color-ink-700: #efece5;
+  --color-ink-600: #e6e3db;
 
-  --radius-card: 12px;
+  /* Navigation ink */
+  --color-navy-950: #09101d;
+  --color-navy-900: #0d1628;
+  --color-navy-800: #152036;
+  --color-navy-700: #1f2d49;
+  --color-navy-600: #2f3f62;
+  --color-navy-500: #51617f;
+  --color-navy-400: #7f8da9;
+  --color-navy-300: #aab5ca;
+  --color-navy-200: #d2d9e6;
 
-  --shadow-surface: 0 1px 2px rgb(16 24 40 / 0.04), 0 1px 3px rgb(16 24 40 / 0.03);
-  --shadow-raised: 0 12px 32px -8px rgb(16 24 40 / 0.14), 0 2px 6px rgb(16 24 40 / 0.05);
+  /* Cobalt accent */
+  --color-brand-50: #eff3fe;
+  --color-brand-100: #dfe6fd;
+  --color-brand-200: #bfcdfb;
+  --color-brand-300: #91a9f6;
+  --color-brand-400: #5f80ef;
+  --color-brand-500: #2f57e4;
+  --color-brand-600: #2446c6;
+  --color-brand-700: #1e389d;
+  --color-brand-800: #1b2f78;
 
-  --animate-fade-in: fade-in 0.18s ease-out both;
-  --animate-slide-up: fade-in 0.18s ease-out both;
-  --animate-scale-in: fade-in 0.12s ease-out both;
+  --radius-card: 14px;
+
+  --shadow-surface: 0 1px 0 rgb(18 23 35 / 0.03), 0 1px 2px rgb(18 23 35 / 0.04);
+  --shadow-raised: 0 18px 40px -12px rgb(13 22 40 / 0.22), 0 2px 6px rgb(13 22 40 / 0.06);
+  --shadow-lift: 0 10px 24px -14px rgb(13 22 40 / 0.28);
+
+  --animate-fade-in: fade-in 0.2s ease-out both;
+  --animate-slide-up: slide-up 0.32s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  --animate-scale-in: scale-in 0.14s ease-out both;
   --animate-shimmer: shimmer 1.6s infinite;
+  --animate-sweep: sweep 1.5s ease-in-out infinite;
 
   @keyframes fade-in {
     from { opacity: 0; }
     to { opacity: 1; }
+  }
+  @keyframes slide-up {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes scale-in {
+    from { opacity: 0; transform: scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes sweep {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(300%); }
   }
   @keyframes shimmer {
     100% { transform: translateX(100%); }
@@ -48,30 +120,59 @@
 @layer base {
   html { color-scheme: light; -webkit-text-size-adjust: 100%; }
   body {
-    @apply bg-ink-900 font-sans text-[14px] leading-relaxed text-slate-700 antialiased;
+    @apply bg-paper font-sans text-[14px] leading-relaxed text-slate-700 antialiased;
     min-height: 100vh;
-    font-feature-settings: 'cv11', 'ss01';
+    font-feature-settings: 'cv11', 'ss01', 'ss03';
   }
-  h1, h2, h3, h4 { @apply font-display tracking-[-0.015em] text-slate-900; }
-  ::selection { background: rgb(47 107 220 / 0.18); }
+  h1, h2, h3, h4 { @apply tracking-[-0.012em] text-slate-900; }
+  ::selection { background: rgb(47 87 228 / 0.16); }
   :focus-visible { outline: 2px solid var(--color-brand-500); outline-offset: 2px; border-radius: 6px; }
-  * { scrollbar-width: thin; scrollbar-color: rgb(15 23 42 / 0.18) transparent; }
+  * { scrollbar-width: thin; scrollbar-color: rgb(18 23 35 / 0.18) transparent; }
   .tabular { font-variant-numeric: tabular-nums; }
 }
 
 @layer components {
-  .surface { @apply rounded-[var(--radius-card)] border border-slate-200/80 bg-white shadow-[var(--shadow-surface)]; }
+  /* Serif display type: titles and key numbers only */
+  .display {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 440;
+    letter-spacing: -0.022em;
+    @apply text-slate-900;
+  }
+  .display-num {
+    font-family: var(--font-display);
+    font-optical-sizing: auto;
+    font-weight: 400;
+    letter-spacing: -0.03em;
+    font-variant-numeric: lining-nums tabular-nums;
+  }
+
+  /* Surfaces */
+  .surface { @apply rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-[var(--shadow-surface)]; }
+  .surface-tint { @apply rounded-[var(--radius-card)] border border-slate-200 bg-slate-50; }
   .surface-raised { @apply rounded-[var(--radius-card)] border border-slate-200 bg-white shadow-[var(--shadow-raised)]; }
+  .surface-ink { @apply rounded-[var(--radius-card)] bg-navy-900 text-navy-200; }
+
+  /* Small uppercase label used to name sections */
+  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.09em] text-slate-500; }
+  .section-title { @apply flex items-center gap-3 text-[11px] font-semibold uppercase tracking-[0.09em] text-slate-500; }
+  .section-title::after { content: ''; @apply h-px flex-1 bg-slate-200; }
 
   .field-base {
-    @apply w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-[14px] text-slate-900
-      placeholder:text-slate-400 shadow-[0_1px_2px_rgb(16_24_40/0.04)] transition-[border-color,box-shadow] duration-100
-      hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-[3px] focus:ring-brand-500/15
+    @apply w-full rounded-[10px] border border-slate-300 bg-white px-3.5 py-2.5 text-[14px] text-slate-900
+      placeholder:text-slate-400 transition-[border-color,box-shadow] duration-100
+      hover:border-slate-400 focus:border-brand-500 focus:outline-none focus:ring-4 focus:ring-brand-500/12
       disabled:cursor-not-allowed disabled:bg-slate-50 disabled:opacity-70;
   }
 
-  .eyebrow { @apply text-[11.5px] font-medium uppercase tracking-[0.05em] text-slate-500; }
+  .chip { @apply inline-flex items-center gap-1 rounded-full border border-slate-200 bg-white px-2.5 py-0.5 text-[12.5px] text-slate-700; }
+  .chip-good { @apply inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-0.5 text-[12.5px] text-emerald-800 ring-1 ring-inset ring-emerald-200/70; }
+  .chip-gap { @apply inline-flex items-center gap-1 rounded-full bg-amber-50 px-2.5 py-0.5 text-[12.5px] text-amber-800 ring-1 ring-inset ring-amber-200/80; }
+
   .kbd { @apply rounded border border-slate-200 bg-slate-50 px-1.5 py-px font-mono text-[11px] text-slate-500; }
+
+  .link { @apply font-medium text-brand-600 underline-offset-4 hover:text-brand-700 hover:underline; }
 }
 
 @media (prefers-reduced-motion: reduce) {

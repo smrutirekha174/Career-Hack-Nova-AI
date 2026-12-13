@@ -4,9 +4,9 @@ import { CheckCircle2, AlertTriangle, Info, X } from 'lucide-react';
 const ToastContext = createContext(null);
 
 const STYLES = {
-  success: { icon: CheckCircle2, cls: 'text-emerald-600' },
-  error: { icon: AlertTriangle, cls: 'text-red-600' },
-  info: { icon: Info, cls: 'text-slate-600' },
+  success: { icon: CheckCircle2, cls: 'text-emerald-400' },
+  error: { icon: AlertTriangle, cls: 'text-red-400' },
+  info: { icon: Info, cls: 'text-brand-300' },
 };
 
 export function ToastProvider({ children }) {
@@ -40,10 +40,10 @@ export function ToastProvider({ children }) {
         {toasts.map(({ id, type, message }) => {
           const { icon: Icon, cls } = STYLES[type];
           return (
-            <div key={id} className={`pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-md border border-slate-200 bg-ink-800 py-2.5 pl-3.5 pr-2.5 shadow-lg shadow-slate-900/[0.08] animate-fade-in ${cls}`}>
+            <div key={id} className={`pointer-events-auto relative flex w-full max-w-sm items-start gap-3 overflow-hidden rounded-[12px] bg-navy-900 py-3 pl-4 pr-2.5 shadow-[var(--shadow-raised)] ring-1 ring-white/10 animate-slide-up ${cls}`}>
               <Icon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden />
-              <p className="flex-1 text-[13.5px] leading-snug text-slate-800">{message}</p>
-              <button onClick={() => dismiss(id)} className="text-slate-500 hover:text-slate-800" aria-label="Dismiss notification">
+              <p className="flex-1 text-[13.5px] leading-snug text-white">{message}</p>
+              <button onClick={() => dismiss(id)} className="grid h-6 w-6 place-items-center rounded-md text-navy-400 hover:bg-white/10 hover:text-white" aria-label="Dismiss notification">
                 <X className="h-4 w-4" />
               </button>
             </div>

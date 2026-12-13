@@ -21,7 +21,7 @@ const tailor = {
   matchedKeywords: ['Node.js'],
   missingKeywords: ['AWS'],
   tailoredSummary: 'Backend-focused CS student with Node.js internship.',
-  tailoredResume: 'Priya Sharma\npriya.sharma@example.com\nSUMMARY\nBackend-focused CS student with Node.js internship experience building REST APIs.\nSKILLS\n- Node.js, Express',
+  tailoredResume: 'Smruti Rekha Nayak\nsmruti.nayak@example.com\nSUMMARY\nBackend-focused CS student with Node.js internship experience building REST APIs.\nSKILLS\n- Node.js, Express',
   keyChanges: [{ section: 'Summary', change: 'Refocused on backend', reason: 'Job is backend' }],
   improvedBullets: [],
   suggestionsRequiringVerification: [{ suggestion: 'If you have used AWS, add it', reason: 'Job requires AWS' }],

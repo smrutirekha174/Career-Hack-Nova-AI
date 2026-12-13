@@ -1,8 +1,7 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Trash2, MessagesSquare, FileText, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
+import { Trash2, MessagesSquare, FileText, Wand2, ArrowUpRight, ArrowDownRight, Minus } from 'lucide-react';
 import { PageHeader } from '../layouts/AppLayout';
-import { Card, CardHeader } from '../components/ui/Card';
 import Button from '../components/ui/Button';
 import { ScoreBadge } from '../components/ui/Score';
 import { EmptyState, ErrorState, Skeleton } from '../components/ui/Feedback';
@@ -12,7 +11,7 @@ import { useAsync } from '../hooks/useAsync';
 import { interviewService } from '../services/interviewService';
 import { resumeService } from '../services/resumeService';
 import { useToast } from '../context/ToastContext';
-import { formatDate, LABELS } from '../utils/format';
+import { formatDate, LABELS, scoreTone } from '../utils/format';
 
 function Delta({ value }) {
   if (value === null || value === undefined) return <span className="text-xs text-slate-400">—</span>;
@@ -74,66 +73,93 @@ function InterviewHistory() {
   const trend = useMemo(() => (data || []).filter((d) => d.status === 'completed').map((d) => ({ score: d.finalScore, date: d.completedAt || d.createdAt })).reverse(), [data]);
 
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading && !data) return <Skeleton className="h-72" />;
+  if (loading && !data) return <Skeleton className="h-80" />;
   if (!rows.length)
     return (
       <EmptyState
+        art
         icon={MessagesSquare}
         title="No interviews yet"
         description="Your mock interviews, scores and feedback will be saved here."
-        action={<Link to="/interview" className="inline-flex h-9 items-center rounded-md bg-brand-500 px-3.5 text-[13.5px] font-medium text-white hover:bg-brand-600">Start a mock interview</Link>}
+        action={<Button as={Link} to="/interview" variant="dark">Start a mock interview</Button>}
       />
     );
 
+  const completed = rows.filter((r) => r.status === 'completed');
+  const best = completed.length ? Math.max(...completed.map((r) => r.finalScore)) : null;
+  const latest = completed.length ? completed[0].finalScore : null;
+
   return (
-    <div className="space-y-6">
+    <div className="space-y-10">
       {del.dialog}
-      <Card>
-        <CardHeader title="Performance across attempts" subtitle="Overall score of each completed interview" />
-        <TrendChart points={trend} label="Interview score trend" color="#2f6bdc" />
-      </Card>
-      <Card className="!p-0 overflow-hidden">
+      <section className="surface grid overflow-hidden lg:grid-cols-[minmax(0,1fr)_260px]" aria-label="Performance across attempts">
+        <div className="p-6">
+          <p className="text-[14px] font-semibold text-slate-900">Performance across attempts</p>
+          <p className="mt-0.5 text-[13px] text-slate-500">Overall score of each completed interview</p>
+          <div className="mt-6">
+            <TrendChart points={trend} label="Interview score trend" color="#2f57e4" height={130} />
+          </div>
+        </div>
+        <dl className="grid grid-cols-3 gap-px border-t border-slate-200 bg-slate-200 lg:grid-cols-1 lg:border-l lg:border-t-0">
+          {[
+            ['Latest', latest],
+            ['Best', best],
+            ['Attempts', rows.length],
+          ].map(([k, v]) => (
+            <div key={k} className="flex flex-col justify-center bg-slate-50 px-6 py-5">
+              <dt className="text-[12px] text-slate-500">{k}</dt>
+              <dd className={`display-num mt-1 text-[32px] leading-none ${k !== 'Attempts' && typeof v === 'number' ? scoreTone(v).text : 'text-slate-900'}`}>{v ?? '—'}</dd>
+            </div>
+          ))}
+        </dl>
+      </section>
+
+      <div className="surface overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full min-w-[720px] text-left text-[13px]">
-            <thead className="border-b border-slate-200 text-[12px] text-slate-500">
+          <table className="w-full min-w-[760px] text-left text-[13.5px]">
+            <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
               <tr>
-                <th className="px-5 py-2.5 font-normal">Date</th>
-                <th className="px-5 py-2.5 font-normal">Role</th>
-                <th className="px-5 py-2.5 font-normal">Type</th>
-                <th className="px-5 py-2.5 font-normal">Questions</th>
-                <th className="px-5 py-2.5 font-normal">Score</th>
-                <th className="px-5 py-2.5 font-normal">Δ</th>
-                <th className="px-5 py-2.5 font-normal sr-only">Actions</th>
+                <th className="px-6 py-3 font-semibold">Date</th>
+                <th className="px-4 py-3 font-semibold">Role</th>
+                <th className="px-4 py-3 font-semibold">Format</th>
+                <th className="px-4 py-3 font-semibold">Answered</th>
+                <th className="px-4 py-3 font-semibold">Score</th>
+                <th className="px-4 py-3 font-semibold">Change</th>
+                <th className="px-6 py-3">
+                  <span className="sr-only">Actions</span>
+                </th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-200">
+            <tbody className="divide-y divide-slate-100">
               {rows.map((r) => (
-                <tr key={r.id} className="align-top hover:bg-slate-50">
-                  <td className="whitespace-nowrap px-5 py-4 text-slate-600">{formatDate(r.createdAt)}</td>
-                  <td className="px-5 py-3">
-                    <p className="text-slate-900">{r.role}</p>
-                    {r.feedbackSummary && <p className="mt-1 line-clamp-2 max-w-sm text-xs text-slate-500">{r.feedbackSummary}</p>}
+                <tr key={r.id} className="align-top transition-colors hover:bg-slate-50/70">
+                  <td className="whitespace-nowrap px-6 py-4 text-slate-500">{formatDate(r.createdAt)}</td>
+                  <td className="px-4 py-4">
+                    <Link to={`/interview/${r.id}`} className="font-medium text-slate-900 hover:text-brand-700">
+                      {r.role}
+                    </Link>
+                    {r.feedbackSummary && <p className="mt-1 line-clamp-2 max-w-sm text-[12.5px] leading-relaxed text-slate-500">{r.feedbackSummary}</p>}
                   </td>
-                  <td className="px-5 py-3">
+                  <td className="whitespace-nowrap px-4 py-4">
                     <span className="text-slate-700">{LABELS[r.interviewType]}</span>
                     <span className="text-slate-400"> · {LABELS[r.difficulty]}</span>
                   </td>
-                  <td className="px-5 py-3 text-slate-600">
+                  <td className="tabular px-4 py-4 text-slate-600">
                     {r.answeredCount}/{r.questionCount}
                   </td>
-                  <td className="px-5 py-3">
+                  <td className="px-4 py-4">
                     <ScoreBadge score={r.status === 'completed' ? r.finalScore : null} />
-                    {r.readinessLevel && <p className="mt-1 text-xs text-slate-500">{LABELS[r.readinessLevel]}</p>}
+                    {r.readinessLevel && <p className="mt-1.5 text-[12px] text-slate-500">{LABELS[r.readinessLevel]}</p>}
                   </td>
-                  <td className="px-5 py-3">
+                  <td className="px-4 py-4">
                     <Delta value={r.delta} />
                   </td>
-                  <td className="px-5 py-3">
+                  <td className="px-6 py-3.5">
                     <div className="flex justify-end gap-1">
-                      <Link to={`/interview/${r.id}`} className="inline-flex h-7 items-center rounded px-2 text-[12.5px] text-slate-700 hover:bg-slate-100">
+                      <Button as={Link} to={`/interview/${r.id}`} variant="secondary" size="sm">
                         {r.status === 'completed' ? 'View' : 'Continue'}
-                      </Link>
-                      <Button variant="ghost" size="xs" icon={Trash2} loading={del.busyId === r.id} onClick={() => del.ask(r.id, r.role)} aria-label={`Delete interview for ${r.role}`} />
+                      </Button>
+                      <Button variant="ghost" size="icon" icon={Trash2} loading={del.busyId === r.id} onClick={() => del.ask(r.id, r.role)} aria-label={`Delete interview for ${r.role}`} />
                     </div>
                   </td>
                 </tr>
@@ -141,7 +167,7 @@ function InterviewHistory() {
             </tbody>
           </table>
         </div>
-      </Card>
+      </div>
     </div>
   );
 }
@@ -151,49 +177,53 @@ function ResumeHistory() {
   const del = useDelete(resumeService.remove, (id) => setData(data.filter((x) => x.id !== id)), 'report');
 
   if (error) return <ErrorState error={error} onRetry={reload} />;
-  if (loading && !data) return <Skeleton className="h-72" />;
+  if (loading && !data) return <Skeleton className="h-80" />;
   if (!data.length)
     return (
       <EmptyState
+        art
         icon={FileText}
         title="No resume reports yet"
         description="Analyses and tailored resumes you generate are saved here."
-        action={<Link to="/analyzer" className="inline-flex h-9 items-center rounded-md bg-brand-500 px-3.5 text-[13.5px] font-medium text-white hover:bg-brand-600">Analyze a resume</Link>}
+        action={<Button as={Link} to="/analyzer" variant="dark">Analyze a resume</Button>}
       />
     );
 
   return (
     <>
     {del.dialog}
-    <Card className="!p-0">
+    <div className="surface overflow-hidden">
       <div className="overflow-x-auto">
-        <table className="w-full min-w-[560px] table-fixed text-left text-[13px]">
-          <thead className="border-b border-slate-200 text-[12px] text-slate-500">
+        <table className="w-full min-w-[600px] table-fixed text-left text-[13.5px]">
+          <thead className="border-b border-slate-200 bg-slate-50/70 text-[11px] font-semibold uppercase tracking-[0.08em] text-slate-500">
             <tr>
-              <th className="px-5 py-2.5 font-normal">Report</th>
-              <th className="w-[96px] px-2 py-2.5 font-normal">Type</th>
-              <th className="w-[120px] px-2 py-2.5 font-normal">Date</th>
-              <th className="w-[80px] px-2 py-2.5 text-right font-normal">Score</th>
-              <th className="w-[64px] px-5 py-2.5"><span className="sr-only">Actions</span></th>
+              <th className="px-6 py-3 font-semibold">Report</th>
+              <th className="w-[120px] px-3 py-3 font-semibold">Type</th>
+              <th className="w-[130px] px-3 py-3 font-semibold">Date</th>
+              <th className="w-[96px] px-3 py-3 text-right font-semibold">Score</th>
+              <th className="w-[72px] px-6 py-3"><span className="sr-only">Actions</span></th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-200">
+          <tbody className="divide-y divide-slate-100">
             {data.map((r) => {
               const name = r.kind === 'analysis' ? r.fileName : [r.targetRole, r.company].filter(Boolean).join(' at ') || r.fileName;
               return (
-                <tr key={r.id} className="hover:bg-slate-50">
-                  <td className="px-5 py-2.5">
-                    <Link to={`/history/resume/${r.id}`} className="block truncate text-slate-800 hover:underline hover:decoration-slate-500 hover:underline-offset-4">
-                      {name}
+                <tr key={r.id} className="transition-colors hover:bg-slate-50/70">
+                  <td className="px-6 py-3.5">
+                    <Link to={`/history/resume/${r.id}`} className="flex items-center gap-3 font-medium text-slate-900 hover:text-brand-700">
+                      <span className={`grid h-8 w-8 shrink-0 place-items-center rounded-lg ${r.kind === 'analysis' ? 'bg-navy-900 text-white' : 'bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100'}`}>
+                        {r.kind === 'analysis' ? <FileText className="h-4 w-4" aria-hidden /> : <Wand2 className="h-4 w-4" aria-hidden />}
+                      </span>
+                      <span className="truncate">{name}</span>
                     </Link>
                   </td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-slate-500">{r.kind === 'analysis' ? 'Analysis' : 'Tailored'}</td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-slate-500">{formatDate(r.createdAt)}</td>
-                  <td className="whitespace-nowrap px-2 py-2.5 text-right">
+                  <td className="whitespace-nowrap px-3 py-3.5 text-slate-500">{r.kind === 'analysis' ? 'Analysis' : 'Tailored draft'}</td>
+                  <td className="whitespace-nowrap px-3 py-3.5 text-slate-500">{formatDate(r.createdAt)}</td>
+                  <td className="whitespace-nowrap px-3 py-3.5 text-right">
                     <ScoreBadge score={r.score} />
                   </td>
-                  <td className="px-5 py-2.5 text-right">
-                    <Button variant="ghost" size="xs" icon={Trash2} loading={del.busyId === r.id} onClick={() => del.ask(r.id, name)} aria-label={`Delete ${name}`} />
+                  <td className="px-6 py-3.5 text-right">
+                    <Button variant="ghost" size="icon" icon={Trash2} loading={del.busyId === r.id} onClick={() => del.ask(r.id, name)} aria-label={`Delete ${name}`} />
                   </td>
                 </tr>
               );
@@ -201,7 +231,7 @@ function ResumeHistory() {
           </tbody>
         </table>
       </div>
-    </Card>
+    </div>
     </>
   );
 }
@@ -210,13 +240,13 @@ export default function HistoryPage() {
   const [tab, setTab] = useState('interviews');
   return (
     <>
-      <PageHeader title="History" description="Past interviews and resume reports. Compare attempts or delete your data." />
-      <div className="-mt-2 mb-6 flex gap-5 border-b border-slate-200" role="tablist" aria-label="History type">
+      <PageHeader eyebrow="Workspace" title="History" description="Every interview and resume report you’ve saved. Compare attempts, reopen feedback or delete your data." />
+      <div className="mb-8 inline-flex rounded-[11px] bg-slate-200/60 p-1" role="tablist" aria-label="History type">
         {[
           ['interviews', 'Mock interviews'],
           ['resume', 'Resume reports'],
         ].map(([key, label]) => (
-          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`-mb-px border-b-2 pb-2.5 text-[13.5px] transition-colors ${tab === key ? 'border-slate-900 text-slate-900' : 'border-transparent text-slate-500 hover:text-slate-800'}`}>
+          <button key={key} role="tab" aria-selected={tab === key} onClick={() => setTab(key)} className={`rounded-[8px] px-4 py-2 text-[13.5px] font-medium transition-colors ${tab === key ? 'bg-white text-slate-900 shadow-[0_1px_2px_rgb(18_23_35/0.1)]' : 'text-slate-500 hover:text-slate-800'}`}>
             {label}
           </button>
         ))}

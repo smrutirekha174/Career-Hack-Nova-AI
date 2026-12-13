@@ -26,15 +26,15 @@ export function ConfirmDialog({ open, title, description, confirmLabel = 'Confir
   if (!open) return null;
   return (
     <div className="fixed inset-0 z-[90] grid place-items-center p-4" role="presentation">
-      <div className="absolute inset-0 bg-slate-900/20 animate-fade-in" onClick={() => !loading && onCancel()} />
-      <div role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc" className="surface-raised relative w-full max-w-sm p-5 animate-scale-in">
-        <h2 id="dlg-title" className="text-[15px] font-semibold">
+      <div className="absolute inset-0 bg-navy-950/40 backdrop-blur-[2px] animate-fade-in" onClick={() => !loading && onCancel()} />
+      <div role="alertdialog" aria-modal="true" aria-labelledby="dlg-title" aria-describedby="dlg-desc" className="surface-raised relative w-full max-w-[420px] p-6 animate-scale-in">
+        <h2 id="dlg-title" className="display text-[22px] leading-tight">
           {title}
         </h2>
-        <p id="dlg-desc" className="mt-1.5 text-[13.5px] text-slate-600">
+        <p id="dlg-desc" className="mt-2 text-[14px] leading-relaxed text-slate-600">
           {description}
         </p>
-        <div className="mt-5 flex justify-end gap-2">
+        <div className="mt-6 flex justify-end gap-2">
           <Button ref={cancelRef} variant="secondary" onClick={onCancel} disabled={loading}>
             Cancel
           </Button>

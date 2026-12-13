@@ -6,8 +6,8 @@ function Wrapper({ id, label, hint, error, required, children, counter }) {
     <div className="space-y-1.5">
       {label && (
         <div className="flex items-baseline justify-between gap-2">
-          <label htmlFor={id} className="text-[13px] font-medium text-slate-700">
-            {label} {required && <span className="text-slate-500" aria-hidden>*</span>}
+          <label htmlFor={id} className="text-[13px] font-medium text-slate-800">
+            {label} {required && <span className="text-brand-500" aria-hidden>*</span>}
           </label>
           {counter}
         </div>
@@ -27,15 +27,15 @@ function Wrapper({ id, label, hint, error, required, children, counter }) {
 }
 
 const describedBy = (id, error, hint) => (error ? `${id}-error` : hint ? `${id}-hint` : undefined);
-const errCls = (error) => (error ? 'border-red-500/50 focus:border-red-500 focus:ring-red-500/50' : '');
+const errCls = (error) => (error ? 'border-red-400 focus:border-red-500 focus:ring-red-500/15' : '');
 
 export function Input({ label, hint, error, required, className = '', icon: Icon, ...props }) {
   const id = useId();
   return (
     <Wrapper id={id} label={label} hint={hint} error={error} required={required}>
       <div className="relative">
-        {Icon && <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden />}
-        <input id={id} required={required} aria-invalid={!!error} aria-describedby={describedBy(id, error, hint)} className={`field-base ${Icon ? 'pl-9' : ''} ${errCls(error)} ${className}`} {...props} />
+        {Icon && <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />}
+        <input id={id} required={required} aria-invalid={!!error} aria-describedby={describedBy(id, error, hint)} className={`field-base ${Icon ? 'pl-10' : ''} ${errCls(error)} ${className}`} {...props} />
       </div>
     </Wrapper>
   );
@@ -48,14 +48,14 @@ export function PasswordInput({ label, hint, error, required, className = '', ic
   return (
     <Wrapper id={id} label={label} hint={hint} error={error} required={required}>
       <div className="relative">
-        {Icon && <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500" aria-hidden />}
+        {Icon && <Icon className="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" aria-hidden />}
         <input
           id={id}
           type={visible ? 'text' : 'password'}
           required={required}
           aria-invalid={!!error}
           aria-describedby={describedBy(id, error, hint)}
-          className={`field-base pr-11 ${Icon ? 'pl-9' : ''} ${errCls(error)} ${className}`}
+          className={`field-base pr-11 ${Icon ? 'pl-10' : ''} ${errCls(error)} ${className}`}
           {...props}
         />
         <button
@@ -104,7 +104,7 @@ export function Select({ label, hint, error, required, options, className = '', 
     <Wrapper id={id} label={label} hint={hint} error={error} required={required}>
       <select id={id} required={required} className={`field-base cursor-pointer appearance-none pr-9 ${CHEVRON} ${className}`} {...props}>
         {options.map((o) => (
-          <option key={o.value} value={o.value} className="bg-ink-800">
+          <option key={o.value} value={o.value} >
             {o.label}
           </option>
         ))}
@@ -118,7 +118,7 @@ export function Segmented({ label, options, value, onChange, name, columns = 'sm
   const id = useId();
   return (
     <fieldset>
-      <legend id={id} className="mb-1.5 text-[13px] font-medium text-slate-700">
+      <legend id={id} className="mb-2 text-[13px] font-medium text-slate-800">
         {label}
       </legend>
       <div role="radiogroup" aria-labelledby={id} className={`grid grid-cols-2 gap-2 ${columns}`}>
@@ -128,14 +128,14 @@ export function Segmented({ label, options, value, onChange, name, columns = 'sm
           return (
             <label
               key={o.value}
-              className={`relative flex cursor-pointer flex-col gap-0.5 rounded-md border px-3 py-2 text-left transition-colors focus-within:ring-1 focus-within:ring-brand-500 ${active ? 'border-brand-500 bg-brand-500/[0.07]' : 'border-slate-200 hover:border-slate-300 hover:bg-slate-50'}`}
+              className={`relative flex cursor-pointer flex-col gap-1 rounded-[11px] border px-3.5 py-3 text-left transition-[border-color,background-color,box-shadow] focus-within:ring-4 focus-within:ring-brand-500/15 ${active ? 'border-brand-500 bg-brand-50/70 shadow-[inset_0_0_0_1px_var(--color-brand-500)]' : 'border-slate-200 bg-white hover:border-slate-300'}`}
             >
               <input type="radio" className="sr-only" name={name} value={o.value} checked={active} onChange={() => onChange(o.value)} />
-              <span className={`flex items-center gap-2 text-[13px] font-medium ${active ? 'text-slate-900' : 'text-slate-700'}`}>
-                {Icon && <Icon className={`h-3.5 w-3.5 ${active ? 'text-brand-600' : 'text-slate-500'}`} aria-hidden />}
+              <span className={`flex items-center gap-2 text-[13.5px] font-medium ${active ? 'text-brand-800' : 'text-slate-800'}`}>
+                {Icon && <Icon className={`h-4 w-4 shrink-0 ${active ? 'text-brand-600' : 'text-slate-400'}`} strokeWidth={1.8} aria-hidden />}
                 {o.label}
               </span>
-              {o.description && <span className="text-[11.5px] leading-snug text-slate-500">{o.description}</span>}
+              {o.description && <span className={`text-[12px] leading-snug ${active ? 'text-brand-700/80' : 'text-slate-500'}`}>{o.description}</span>}
             </label>
           );
         })}
