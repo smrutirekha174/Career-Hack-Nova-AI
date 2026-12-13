@@ -6,11 +6,11 @@ export default function Steps({ steps, current }) {
         const state = i < current ? 'done' : i === current ? 'active' : 'todo';
         return (
           <li key={label} className="flex items-center gap-2" aria-current={state === 'active' ? 'step' : undefined}>
-            <span className={`tabular ${state === 'active' ? 'text-zinc-100' : state === 'done' ? 'text-zinc-400' : 'text-zinc-600'}`}>
-              <span className={`mr-1.5 inline-grid h-[18px] w-[18px] place-items-center rounded text-[11px] ${state === 'active' ? 'bg-zinc-100 text-ink-900' : 'border border-white/[0.12]'}`}>{i + 1}</span>
+            <span className={`tabular ${state === 'active' ? 'text-slate-900' : state === 'done' ? 'text-slate-600' : 'text-slate-400'}`}>
+              <span className={`mr-1.5 inline-grid h-[18px] w-[18px] place-items-center rounded text-[11px] ${state === 'active' ? 'bg-slate-900 text-white' : 'border border-slate-200'}`}>{i + 1}</span>
               {label}
             </span>
-            {i < steps.length - 1 && <span className="text-zinc-700" aria-hidden>/</span>}
+            {i < steps.length - 1 && <span className="text-slate-300" aria-hidden>/</span>}
           </li>
         );
       })}

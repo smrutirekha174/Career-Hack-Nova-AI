@@ -99,7 +99,7 @@ A modern web app is usually split into parts that run in different places:
 | **React Router** | Maps URLs (`/dashboard`, `/tailor`) to pages | Lets the single-page app have real addresses and back/forward buttons |
 | **Axios** | A library for making HTTP requests | Calls the backend API; set up once in `services/api.js` |
 | **lucide-react** | An icon set | Clean, consistent icons |
-| **Geist font** | A modern typeface from Google Fonts | Gives the app its polished look |
+| **Inter font** | A modern typeface from Google Fonts | Clean, highly readable interface text |
 
 ### Backend (the server, `server/` folder)
 | Technology | What it is | Why we use it |
@@ -400,7 +400,7 @@ To keep every page consistent, there are reusable components in `components/ui/`
 | `Dialog` (`ConfirmDialog`) | The "Delete this?" confirmation popup |
 | `Steps`, `Tooltip` | Step indicator (Upload → Review → Report), hover labels |
 
-Colours and fonts are defined once in `client/src/index.css`: neutral dark greys, a single blue accent used only for primary actions, thin dividers and small corner radii, with no gradients, glows or glass effects. Score colours are consistent everywhere: **green ≥ 80, neutral ≥ 60, amber ≥ 40, red below 40**.
+Colours and fonts are defined once in `client/src/index.css`: a light theme with a soft grey page background, white content surfaces, deep charcoal text, muted slate secondary text, subtle grey borders and one professional blue accent (no gradients, glows or glass effects). The font is Inter. Score colours are consistent everywhere: **green ≥ 80, blue/neutral ≥ 60, amber ≥ 40, red below 40**.
 
 **Accessibility:** every input has a label, buttons have readable names for screen readers, focus outlines are visible, dialogs close with Esc, and animations are reduced if the user's system asks for less motion.
 

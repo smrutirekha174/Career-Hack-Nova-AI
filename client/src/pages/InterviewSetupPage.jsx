@@ -87,7 +87,7 @@ export default function InterviewSetupPage() {
           <div className="space-y-4 lg:sticky lg:top-20">
             <Card>
               <h3 className="mb-3 text-[14px] font-semibold">Summary</h3>
-              <dl className="divide-y divide-white/[0.06] border-y border-white/[0.06] text-[13px]">
+              <dl className="divide-y divide-slate-200 border-y border-slate-200 text-[13px]">
                 {[
                   [Briefcase, 'Role', form.role.trim() || '—'],
                   [MessagesSquare, 'Type', LABELS[form.interviewType]],
@@ -96,8 +96,8 @@ export default function InterviewSetupPage() {
                   [ListOrdered, 'Questions', form.questionCount],
                 ].map(([, k, v]) => (
                   <div key={k} className="flex items-center justify-between gap-3 py-2">
-                    <dt className="text-zinc-500">{k}</dt>
-                    <dd className="truncate font-medium text-zinc-200">{v}</dd>
+                    <dt className="text-slate-500">{k}</dt>
+                    <dd className="truncate font-medium text-slate-800">{v}</dd>
                   </div>
                 ))}
               </dl>
@@ -108,7 +108,7 @@ export default function InterviewSetupPage() {
                   </Button>
                 )}
               </div>
-              <p className="mt-3 text-[12.5px] leading-relaxed text-zinc-500">You can skip questions and end early. The final report is written once you finish.</p>
+              <p className="mt-3 text-[12.5px] leading-relaxed text-slate-500">You can skip questions and end early. The final report is written once you finish.</p>
             </Card>
             {loading && <AiWorking title="Preparing your interview" steps={['Reading the role', 'Setting difficulty', 'Writing questions']} />}
             {error && <ErrorState error={error} onRetry={start} title="Could not generate questions — your settings are kept" />}

@@ -34,11 +34,11 @@ const writeDraft = (id, i, v) => {
 function QuestionBlock({ question, index, total }) {
   return (
     <div>
-      <p className="mb-1.5 text-[12.5px] text-zinc-500">
+      <p className="mb-1.5 text-[12.5px] text-slate-500">
         Interviewer · Question {index + 1} of {total} · {LABELS[question.category] || question.category}
         {question.focus ? ` · ${question.focus}` : ''}
       </p>
-      <p className="text-[17px] font-medium leading-snug text-zinc-50">{question.text}</p>
+      <p className="text-[19px] font-semibold leading-snug tracking-[-0.01em] text-slate-900">{question.text}</p>
     </div>
   );
 }
@@ -46,8 +46,8 @@ function QuestionBlock({ question, index, total }) {
 function AnswerBlock({ text }) {
   return (
     <div>
-      <p className="mb-1.5 text-[12.5px] text-zinc-500">Your answer</p>
-      <p className="whitespace-pre-wrap border-l-2 border-white/[0.12] pl-4 text-[14px] leading-relaxed text-zinc-300">{text}</p>
+      <p className="mb-1.5 text-[12.5px] text-slate-500">Your answer</p>
+      <p className="whitespace-pre-wrap border-l-2 border-slate-200 pl-4 text-[14px] leading-relaxed text-slate-700">{text}</p>
     </div>
   );
 }
@@ -55,7 +55,7 @@ function AnswerBlock({ text }) {
 function ProgressPanel({ session, index, onSelect, disabled }) {
   return (
     <Card className="!p-2">
-      <p className="px-2 pb-1.5 pt-1 text-[12.5px] text-zinc-500">Questions</p>
+      <p className="px-2 pb-1.5 pt-1 text-[12.5px] text-slate-500">Questions</p>
       <ol className="space-y-px">
         {session.questions.map((q, i) => {
           const active = i === index;
@@ -65,9 +65,9 @@ function ProgressPanel({ session, index, onSelect, disabled }) {
                 onClick={() => onSelect(i)}
                 disabled={disabled}
                 aria-current={active ? 'step' : undefined}
-                className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] transition-colors ${active ? 'bg-white/[0.07] text-zinc-100' : 'text-zinc-400 hover:bg-white/[0.03] hover:text-zinc-200'}`}
+                className={`flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-left text-[13px] transition-colors ${active ? 'bg-brand-50 font-medium text-brand-700' : 'text-slate-600 hover:bg-slate-50 hover:text-slate-800'}`}
               >
-                {q.answer ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-label="Answered" /> : <Circle className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-zinc-300' : 'text-zinc-600'}`} aria-label="Not answered" />}
+                {q.answer ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-600" aria-label="Answered" /> : <Circle className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-brand-600' : 'text-slate-400'}`} aria-label="Not answered" />}
                 <span className="line-clamp-1 flex-1">
                   {i + 1}. {q.text}
                 </span>
@@ -162,7 +162,7 @@ export default function InterviewSessionPage() {
 
   if (loadError)
     return loadError.status === 404 ? (
-      <EmptyState icon={MessageSquareText} title="Interview not found" description="It may have been deleted, or it belongs to another account." action={<Link className="text-sm font-medium text-brand-300" to="/interview">Start a new interview</Link>} />
+      <EmptyState icon={MessageSquareText} title="Interview not found" description="It may have been deleted, or it belongs to another account." action={<Link className="text-sm font-medium text-brand-600" to="/interview">Start a new interview</Link>} />
     ) : (
       <ErrorState error={loadError} onRetry={load} title="Could not load interview" />
     );
@@ -203,10 +203,10 @@ export default function InterviewSessionPage() {
 
       <div className="mb-6">
         <div className="mb-2 flex items-center justify-between text-[12.5px]">
-          <span className="text-zinc-400">
-            Question <span className="text-zinc-100">{index + 1}</span> of {total}
+          <span className="text-slate-600">
+            Question <span className="text-slate-900">{index + 1}</span> of {total}
           </span>
-          <span className="tabular text-zinc-500">
+          <span className="tabular text-slate-500">
             {answeredCount}/{total} answered · {pct}%
           </span>
         </div>
@@ -219,7 +219,7 @@ export default function InterviewSessionPage() {
               aria-label={`Question ${i + 1}${q.answer ? ' (answered)' : ''}`}
               disabled={submitting}
               onClick={() => goTo(i)}
-              className={`h-1 flex-1 rounded-full transition-colors ${i === index ? 'bg-zinc-200' : q.answer ? 'bg-emerald-500/70' : 'bg-white/[0.08] hover:bg-white/[0.16]'}`}
+              className={`h-1 flex-1 rounded-full transition-colors ${i === index ? 'bg-brand-500' : q.answer ? 'bg-emerald-500' : 'bg-slate-200 hover:bg-slate-300'}`}
             />
           ))}
         </div>
@@ -244,11 +244,11 @@ export default function InterviewSessionPage() {
           {question.answer && question.feedback ? (
             <>
               <AnswerBlock text={question.answer} />
-              <div className="border-t border-white/[0.06] pt-5">
-                <p className="mb-4 text-[13px] font-medium text-zinc-400">Feedback</p>
+              <div className="border-t border-slate-200 pt-5">
+                <p className="mb-4 text-[13px] font-medium text-slate-600">Feedback</p>
                 <FeedbackPanel feedback={question.feedback} />
               </div>
-              <div className="flex flex-wrap justify-between gap-2 border-t border-white/[0.06] pt-5">
+              <div className="flex flex-wrap justify-between gap-2 border-t border-slate-200 pt-5">
                 <Button variant="ghost" icon={ArrowLeft} disabled={index === 0} onClick={() => goTo(index - 1)}>
                   Previous
                 </Button>
@@ -265,8 +265,8 @@ export default function InterviewSessionPage() {
             </>
           ) : (
             <form onSubmit={submit} className="space-y-3">
-              {question.category === 'behavioral' && <p className="text-[12.5px] text-zinc-500">Tip: structure your answer as Situation, Task, Action, Result.</p>}
-              <div className="rounded-md border border-white/[0.1] bg-ink-950 transition-colors focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500/60">
+              {question.category === 'behavioral' && <p className="text-[12.5px] text-slate-500">Tip: structure your answer as Situation, Task, Action, Result.</p>}
+              <div className="rounded-md border border-slate-200 bg-ink-950 transition-colors focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500/60">
                 <label htmlFor="answer" className="sr-only">
                   Your answer
                 </label>
@@ -283,13 +283,13 @@ export default function InterviewSessionPage() {
                     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(e);
                   }}
                   placeholder="Type your answer as you would say it in the interview…"
-                  className="block min-h-44 w-full resize-y rounded-t-md bg-transparent px-3.5 py-3 text-[14px] leading-relaxed text-zinc-100 placeholder:text-zinc-600 focus:outline-none disabled:opacity-60"
+                  className="block min-h-44 w-full resize-y rounded-t-md bg-transparent px-3.5 py-3 text-[14px] leading-relaxed text-slate-900 placeholder:text-slate-400 focus:outline-none disabled:opacity-60"
                 />
-                <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.06] px-3 py-2.5">
-                  <span className="tabular text-xs text-zinc-500">
+                <div className="flex flex-wrap items-center gap-2 border-t border-slate-200 px-3 py-2.5">
+                  <span className="tabular text-xs text-slate-500">
                     {wordCount} words · {answer.length}/{ANSWER_MAX}
                   </span>
-                  <span className="hidden text-xs text-zinc-600 sm:inline">
+                  <span className="hidden text-xs text-slate-400 sm:inline">
                     · <span className="kbd">Ctrl</span> + <span className="kbd">Enter</span> to submit
                   </span>
                   <div className="ml-auto flex gap-2">
@@ -319,7 +319,7 @@ export default function InterviewSessionPage() {
         <aside className="hidden lg:block">
           <div className="space-y-4 lg:sticky lg:top-20">
             <ProgressPanel session={session} index={index} onSelect={goTo} disabled={submitting} />
-            <p className="px-2 text-[12.5px] leading-relaxed text-zinc-500">Each answer is scored for relevance, clarity, communication and (where relevant) technical accuracy.</p>
+            <p className="px-2 text-[12.5px] leading-relaxed text-slate-500">Each answer is scored for relevance, clarity, communication and (where relevant) technical accuracy.</p>
           </div>
         </aside>
       </div>

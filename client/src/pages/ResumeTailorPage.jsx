@@ -98,14 +98,14 @@ export default function ResumeTailorPage() {
                 <ErrorState error={parseError} title="We couldn't read that file" onRetry={() => handleFile(file)} />
               </div>
             )}
-            {touched && !parsed && !parsing && !parseError && <p className="mt-3 text-[13px] text-red-400">Upload your resume first.</p>}
+            {touched && !parsed && !parsing && !parseError && <p className="mt-3 text-[13px] text-red-600">Upload your resume first.</p>}
             {parsed && (
-              <details className="mt-4 rounded-md border border-white/[0.07] px-3 py-2">
-                <summary className="cursor-pointer text-[13px] text-zinc-300">Preview extracted text ({parsed.characters.toLocaleString()} chars)</summary>
-                <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap font-mono text-[12px] text-zinc-400">{parsed.text}</pre>
+              <details className="mt-4 rounded-md border border-slate-200 px-3 py-2">
+                <summary className="cursor-pointer text-[13px] text-slate-700">Preview extracted text ({parsed.characters.toLocaleString()} chars)</summary>
+                <pre className="mt-2 max-h-72 overflow-auto whitespace-pre-wrap font-mono text-[12px] text-slate-600">{parsed.text}</pre>
               </details>
             )}
-            <p className="mt-4 border-t border-white/[0.06] pt-3 text-[12.5px] leading-relaxed text-zinc-500">
+            <p className="mt-4 border-t border-slate-200 pt-3 text-[12.5px] leading-relaxed text-slate-500">
               The draft may reword and reorder your content, but never adds experience, skills, dates or employers.
             </p>
           </Card>
@@ -136,7 +136,7 @@ export default function ResumeTailorPage() {
               <AiWorking title="Tailoring your resume" steps={['Reading requirements', 'Comparing with your resume', 'Rewriting with your facts', 'Listing gaps']} />
             ) : (
               <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center sm:justify-end">
-                <p className="text-xs text-zinc-500 sm:mr-auto">Results are saved to your history automatically.</p>
+                <p className="text-xs text-slate-500 sm:mr-auto">Results are saved to your history automatically.</p>
                 <Button type="submit" size="lg" className="w-full sm:w-auto" disabled={parsing}>
                   Generate tailored resume
                 </Button>

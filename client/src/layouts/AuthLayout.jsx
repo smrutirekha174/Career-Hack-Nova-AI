@@ -14,7 +14,7 @@ export default function AuthLayout() {
           <Outlet />
         </div>
       </main>
-      <footer className="px-5 pb-6 text-center text-[12px] text-zinc-600">Uploaded files are processed in memory and never stored.</footer>
+      <footer className="px-5 pb-6 text-center text-[12px] text-slate-400">Uploaded files are processed in memory and never stored.</footer>
     </div>
   );
 }

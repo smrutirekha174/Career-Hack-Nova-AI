@@ -11,7 +11,7 @@ export default function NotFoundPage() {
           title="Page not found"
           description="The page you are looking for does not exist or you don't have access to it."
           action={
-            <Link to="/" className="inline-flex h-9 items-center rounded-md border border-white/[0.1] px-3.5 text-[13.5px] text-zinc-200 hover:bg-white/[0.05]">
+            <Link to="/" className="inline-flex h-9 items-center rounded-md border border-slate-200 px-3.5 text-[13.5px] text-slate-800 hover:bg-slate-100">
               Go home
             </Link>
           }

@@ -34,8 +34,8 @@ export default function LoginPage() {
   return (
     <div>
       <h1 className="text-[22px] font-semibold">Welcome back</h1>
-      <p className="mt-1 text-[13.5px] text-zinc-400">Log in to continue your interview prep.</p>
-      <form onSubmit={submit} className="mt-6 space-y-4 rounded-[var(--radius-card)] border border-white/[0.07] bg-ink-850 p-5">
+      <p className="mt-1 text-[13.5px] text-slate-600">Log in to continue your interview prep.</p>
+      <form onSubmit={submit} className="mt-6 space-y-4 rounded-[var(--radius-card)] border border-slate-200 bg-ink-850 p-5">
         {error && <ErrorState error={error} title="Login failed" />}
         <Input label="Email" type="email" icon={Mail} autoComplete="email" required maxLength={254} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" />
         <PasswordInput label="Password" icon={Lock} autoComplete="current-password" required maxLength={128} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Your password" />
@@ -43,9 +43,9 @@ export default function LoginPage() {
           {loading ? 'Logging in…' : 'Log in'}
         </Button>
       </form>
-      <p className="mt-5 text-center text-[13px] text-zinc-500">
+      <p className="mt-5 text-center text-[13px] text-slate-500">
         New to CareerPilot?{' '}
-        <Link to="/register" className="text-zinc-200 underline decoration-white/20 underline-offset-4 hover:decoration-white/60">
+        <Link to="/register" className="text-slate-800 underline decoration-slate-300 underline-offset-4 hover:decoration-slate-500">
           Create an account
         </Link>
       </p>

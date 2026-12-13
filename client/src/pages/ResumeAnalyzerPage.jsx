@@ -89,7 +89,7 @@ export default function ResumeAnalyzerPage() {
             )}
             {parsed && (
               <div className="mt-5 space-y-4 animate-fade-in">
-                <p className="text-[13px] text-zinc-500">
+                <p className="text-[13px] text-slate-500">
                   {parsed.characters.toLocaleString()} characters extracted from {parsed.fileType.toUpperCase()}. Check the preview, then run the analysis.
                 </p>
                 <Button size="lg" className="w-full" loading={analyzing} onClick={analyze}>
@@ -105,9 +105,9 @@ export default function ResumeAnalyzerPage() {
             <Card>
               <CardHeader title="Extracted text" subtitle="Exactly what will be analyzed" />
               {parsed ? (
-                <pre className="max-h-[30rem] overflow-auto whitespace-pre-wrap rounded-md border border-white/[0.06] bg-ink-950 p-4 font-mono text-[12px] leading-relaxed text-zinc-300">{parsed.text}</pre>
+                <pre className="max-h-[30rem] overflow-auto whitespace-pre-wrap rounded-md border border-slate-200 bg-ink-950 p-4 font-mono text-[12px] leading-relaxed text-slate-700">{parsed.text}</pre>
               ) : (
-                <p className="text-[13px] text-zinc-500">Upload a resume to see the extracted text here.</p>
+                <p className="text-[13px] text-slate-500">Upload a resume to see the extracted text here.</p>
               )}
             </Card>
           </div>
@@ -119,10 +119,10 @@ export default function ResumeAnalyzerPage() {
           <AnalysisReport result={report.result} />
           <Card className="mt-6 !p-0">
             <button className="flex w-full items-center justify-between px-5 py-3.5 text-left" onClick={() => setShowText((s) => !s)} aria-expanded={showText}>
-              <span className="text-[13.5px] font-medium text-zinc-200">Resume text that was analyzed</span>
-              <ChevronDown className={`h-4 w-4 text-zinc-500 transition ${showText ? 'rotate-180' : ''}`} aria-hidden />
+              <span className="text-[13.5px] font-medium text-slate-800">Resume text that was analyzed</span>
+              <ChevronDown className={`h-4 w-4 text-slate-500 transition ${showText ? 'rotate-180' : ''}`} aria-hidden />
             </button>
-            {showText && <pre className="mx-5 mb-5 max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-white/[0.06] bg-ink-950 p-4 font-mono text-[12px] text-zinc-300">{parsed?.text}</pre>}
+            {showText && <pre className="mx-5 mb-5 max-h-96 overflow-auto whitespace-pre-wrap rounded-md border border-slate-200 bg-ink-950 p-4 font-mono text-[12px] text-slate-700">{parsed?.text}</pre>}
           </Card>
         </>
       )}
