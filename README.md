@@ -15,17 +15,30 @@
 | **Mock Interview Coach** | Choose HR, Technical, Behavioral or Mixed · Fresher to Experienced · Easy, Medium or Hard · 3–10 questions. Questions appear one at a time and the AI evaluates each answer for relevance, clarity, technical correctness and communication. It lists missing points and gives an improved version of *your* answer. The final report covers readiness, strengths, weaknesses, topics to study and a breakdown. |
 | **History & Dashboard** | Every analysis and interview is saved to your account. You can compare attempts (trend charts, score changes) and delete your own data. The dashboard is built only from your real records. |
 
+
 ## Live Application
-🔗 **Live URL:** `https://<your-app>.vercel.app` ← *replace after deployment*
-API health check: `https://<your-api>.onrender.com/api/health`
+
+**Frontend Application:** [CareerPilot AI](https://ai-resume-coach-smruti.vercel.app)
+
+**Backend API:** [CareerPilot AI Backend](https://project-yww2.onrender.com)
+
+**API Health Check:** [Check Backend Health](https://project-yww2.onrender.com/api/health)
+
+### Deployment Information
+- Frontend Hosting: Vercel
+- Backend Hosting: Render
+- Database: MongoDB Atlas
+- AI Integration: Google Gemini
+
+**Deployment Status:** Deployed.
 
 ## Team Members & Roles
 | Full Name | GitHub Handle | Modules Built |
 |---|---|---|
-| `<Member 1>` | `@<handle>` | Server setup, auth (bcrypt/JWT/cookies), middleware, models |
-| `<Member 2>` | `@<handle>` | AI service, prompts, output schemas, resume & interview services |
-| `<Member 3>` | `@<handle>` | React UI: layouts, design system, all pages |
-| `<Member 4>` | `@<handle>` | Tests, security audit, deployment, documentation |
+| `<Member 1>` | `@prout0641- coder` | Server setup, auth (bcrypt/JWT/cookies), middleware, models |
+| `<Member 2>` | `@smrutirekha174` | AI service, prompts, output schemas, resume & interview services |
+| `<Member 3>` | `@subhalaxmi2703` | React UI: layouts, design system, all pages |
+| `<Member 4>` | `@sunitasahoo2004` | Tests, security audit, deployment, documentation |
 
 *(Each member must push their own commits from their personal GitHub account. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).)*
 
@@ -66,9 +79,8 @@ How the skills shaped the code:
 **Prerequisites:** Node.js 20+ (22 LTS recommended), a MongoDB Atlas cluster (free M0) or local MongoDB, and a Gemini API key from https://aistudio.google.com/apikey
 
 ```bash
-git clone https://github.com/<team>/<team-name>-ai-resume-coach.git
-cd <team-name>-ai-resume-coach
-
+git clone https://github.com/smrutirekha174/project.git
+cd project
 # 1) API
 cd server
 npm install
