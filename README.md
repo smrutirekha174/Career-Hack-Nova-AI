@@ -35,10 +35,10 @@
 ## Team Members & Roles
 | Full Name | GitHub Handle | Modules Built |
 |---|---|---|
-| `<Member 1>` | `@prout0641- coder` | Server setup, auth (bcrypt/JWT/cookies), middleware, models |
-| `<Member 2>` | `@smrutirekha174` | AI service, prompts, output schemas, resume & interview services |
-| `<Member 3>` | `@subhalaxmi2703` | React UI: layouts, design system, all pages |
-| `<Member 4>` | `@sunitasahoo2004` | Tests, security audit, deployment, documentation |
+| `Priyanka Rout` | `@prout0641- coder` | Server setup, auth (bcrypt/JWT/cookies), middleware, models |
+| `Smruti Rekha Nayak` | `@smrutirekha174` | AI service, prompts, output schemas, resume & interview services |
+| `Subhalaxmi Panda` | `@subhalaxmi2703` | React UI: layouts, design system, all pages |
+| `Sunita sahoo` | `@sunitasahoo2004` | Tests, security audit, deployment, documentation |
 
 *(Each member must push their own commits from their personal GitHub account. See [docs/CONTRIBUTING.md](docs/CONTRIBUTING.md).)*
 
