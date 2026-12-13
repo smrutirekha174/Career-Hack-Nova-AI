@@ -111,3 +111,4 @@ Summary: no secrets in the repo (`.env` is git-ignored), every AI call is server
 
 ## License
 MIT. This is an academic capstone project.
+sunita sahoo mobile responsiveness

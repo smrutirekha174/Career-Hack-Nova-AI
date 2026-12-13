@@ -47,7 +47,7 @@ function createApp() {
       data: {
         name: 'CareerPilot AI API',
         status: 'running',
-        message: website ? `This is the API server. Open the website at ${website}` : 'This is the API server.',
+        message: website ? `This is the API server. Open the website at ${website}` : 'This is the API server.', 
         website,
         health: '/api/health',
       },
