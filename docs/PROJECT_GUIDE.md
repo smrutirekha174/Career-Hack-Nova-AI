@@ -40,7 +40,7 @@ Everything is saved to the user's account, so the **Dashboard** and **History** 
 **The most important design rule:** the AI must **never invent** facts about the user, such as fake jobs, degrees or skills. If a job asks for something the resume doesn't show, the app lists it under **"Needs your verification"** instead of adding it.
 
 **Live links**
-- Website: `https://ai-resume-coach-smruti.vercel.app`
+- Website: `https://careerhacknovaai.vercel.app`
 - Server (API): `https://project-yww2.onrender.com` (health check: `/api/health`)
 
 ---
@@ -430,7 +430,7 @@ More detail is in `docs/TESTING_REPORT.md`.
 ## 11. Deployment: how it runs on the internet
 
 ```
-GitHub repo ──push──► Vercel builds client/  ─► https://ai-resume-coach-smruti.vercel.app
+GitHub repo ──push──► Vercel builds client/  ─► https://careerhacknovaai.vercel.app
             └─push──► Render builds server/  ─► https://project-yww2.onrender.com
                                                    │
                                                    ├─► MongoDB Atlas (database)

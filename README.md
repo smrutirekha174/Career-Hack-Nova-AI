@@ -18,7 +18,7 @@
 
 ## Live Application
 
-**Frontend Application:** [CareerPilot AI](https://ai-resume-coach-smruti.vercel.app)
+**Frontend Application:** [CareerPilot AI](https://careerhacknovaai.vercel.app)
 
 **Backend API:** [CareerPilot AI Backend](https://project-yww2.onrender.com)
 
