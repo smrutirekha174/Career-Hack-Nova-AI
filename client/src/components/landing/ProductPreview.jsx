@@ -1,106 +1,62 @@
-import { FileSearch, Wand2, MessagesSquare, LayoutDashboard, CheckCircle2, AlertCircle } from 'lucide-react';
+import { LayoutDashboard, FileSearch, Wand2, MessagesSquare, History } from 'lucide-react';
 
-const BARS = [
-  ['ATS compatibility', 84, '#34d399'],
-  ['Experience', 68, '#9b87ff'],
-  ['Skills', 74, '#9b87ff'],
-  ['Formatting', 52, '#f2b84b'],
+const ROWS = [
+  ['ATS compatibility', 84, 'Standard headings; contact details parse cleanly.'],
+  ['Experience', 68, 'Bullets describe tasks, not outcomes.'],
+  ['Skills', 74, 'Good web stack; no testing tools listed.'],
+  ['Formatting', 52, 'Mixed date formats across sections.'],
 ];
+const tone = (v) => (v >= 80 ? 'text-emerald-400' : v >= 60 ? 'text-zinc-200' : 'text-amber-400');
 
 /**
- * Decorative, illustrative product preview for the landing page.
- * It is clearly labelled as an example and is not presented as a user's real data.
+ * A static replica of the real Resume Analyzer report screen, rendered with the app's own styles.
+ * Clearly labelled as an example; it is not presented as anyone's real data.
  */
 export default function ProductPreview() {
-  const r = 46;
-  const c = 2 * Math.PI * r;
   return (
-    <div className="relative mx-auto w-full max-w-5xl" aria-hidden>
-      <div className="absolute -inset-x-10 -top-10 bottom-0 rounded-[40px] bg-brand-500/20 blur-3xl" />
-      <div className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-ink-850/90 shadow-[0_40px_120px_-30px_rgb(0_0_0/0.9)] ring-1 ring-inset ring-white/[0.03]">
-        {/* window chrome */}
-        <div className="flex items-center gap-2 border-b border-white/[0.06] px-4 py-2.5">
-          <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
-          <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
-          <span className="ml-3 rounded-md bg-white/[0.04] px-3 py-0.5 text-[11px] text-slate-500">careerpilot.app/analyzer</span>
-          <span className="ml-auto rounded-md bg-brand-500/15 px-2 py-0.5 text-[10px] font-medium uppercase tracking-wider text-brand-300">Example report</span>
+    <div className="overflow-hidden rounded-lg border border-white/[0.09] bg-ink-900 text-left shadow-2xl shadow-black/50" aria-label="Example of the Resume Analyzer report" role="img">
+      <div className="flex items-center gap-1.5 border-b border-white/[0.06] bg-ink-950 px-3 py-2">
+        <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
+        <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
+        <span className="h-2.5 w-2.5 rounded-full bg-white/10" />
+        <span className="ml-auto text-[11px] text-zinc-600">Example report</span>
+      </div>
+      <div className="grid grid-cols-12">
+        <div className="col-span-3 hidden border-r border-white/[0.06] bg-ink-950 p-2 md:block">
+          {[
+            [LayoutDashboard, 'Dashboard'],
+            [FileSearch, 'Resume Analyzer', true],
+            [Wand2, 'Resume Tailor'],
+            [MessagesSquare, 'Mock Interview'],
+            [History, 'History'],
+          ].map(([Icon, label, active]) => (
+            <div key={label} className={`mb-px flex items-center gap-2 rounded px-2 py-1.5 text-[11.5px] ${active ? 'bg-white/[0.07] text-zinc-100' : 'text-zinc-500'}`}>
+              <Icon className="h-3 w-3" /> {label}
+            </div>
+          ))}
         </div>
-        <div className="grid grid-cols-12">
-          {/* mini sidebar */}
-          <div className="col-span-3 hidden border-r border-white/[0.06] p-3 md:block">
-            {[
-              [LayoutDashboard, 'Dashboard'],
-              [FileSearch, 'Resume Analyzer', true],
-              [Wand2, 'Resume Tailor'],
-              [MessagesSquare, 'Mock Interview'],
-            ].map(([Icon, label, active]) => (
-              <div key={label} className={`mb-1 flex items-center gap-2 rounded-lg px-2.5 py-1.5 text-[12px] ${active ? 'bg-white/[0.06] text-white' : 'text-slate-500'}`}>
-                <Icon className={`h-3.5 w-3.5 ${active ? 'text-brand-300' : ''}`} /> {label}
-              </div>
-            ))}
+        <div className="col-span-12 p-4 sm:p-5 md:col-span-9">
+          <p className="text-[11px] text-zinc-500">priya_sharma_resume.pdf</p>
+          <div className="mt-1 flex items-end justify-between gap-4 border-b border-white/[0.06] pb-4">
+            <p className="text-[15px] font-semibold text-zinc-100">Resume analysis</p>
+            <p className="flex items-baseline gap-1 leading-none">
+              <span className="text-[28px] font-semibold text-zinc-50">71</span>
+              <span className="text-[11px] text-zinc-500">/100</span>
+            </p>
           </div>
-          {/* content */}
-          <div className="col-span-12 grid gap-3 p-4 sm:grid-cols-5 md:col-span-9">
-            <div className="flex items-center gap-4 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 sm:col-span-2 sm:flex-col sm:justify-center">
-              <div className="relative grid h-[112px] w-[112px] shrink-0 place-items-center">
-                <svg width="112" height="112" className="absolute inset-0 -rotate-90">
-                  <defs>
-                    <linearGradient id="pp" x1="0" y1="0" x2="1" y2="1">
-                      <stop offset="0" stopColor="#9b87ff" />
-                      <stop offset="1" stopColor="#7cb4ff" />
-                    </linearGradient>
-                  </defs>
-                  <circle cx="56" cy="56" r={r} stroke="rgb(255 255 255 / 0.06)" strokeWidth="8" fill="none" />
-                  <circle cx="56" cy="56" r={r} stroke="url(#pp)" strokeWidth="8" fill="none" strokeLinecap="round" strokeDasharray={c} strokeDashoffset={c * 0.26} />
-                </svg>
-                <div className="relative text-center">
-                  <span className="block text-3xl font-semibold leading-none text-white">74</span>
-                  <span className="mt-1 block text-[9px] uppercase tracking-[0.16em] text-slate-500">Overall</span>
-                </div>
-              </div>
-              <p className="text-[12px] text-slate-400 sm:text-center">Strong foundation, a few quick wins</p>
-            </div>
-            <div className="space-y-3 rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 sm:col-span-3">
-              {BARS.map(([label, v, col]) => (
-                <div key={label}>
-                  <div className="mb-1 flex justify-between text-[11.5px]">
-                    <span className="text-slate-400">{label}</span>
-                    <span className="font-semibold text-slate-200">{v}</span>
-                  </div>
-                  <div className="h-1.5 rounded-full bg-white/[0.06]">
-                    <div className="h-full rounded-full" style={{ width: `${v}%`, background: col }} />
-                  </div>
-                </div>
+          <table className="mt-2 w-full text-[11.5px]">
+            <tbody>
+              {ROWS.map(([k, v, note]) => (
+                <tr key={k} className="border-b border-white/[0.05] last:border-0">
+                  <td className="py-2 pr-3 text-zinc-300">{k}</td>
+                  <td className={`w-10 py-2 pr-3 text-right font-medium tabular-nums ${tone(v)}`}>{v}</td>
+                  <td className="hidden py-2 text-zinc-500 sm:table-cell">{note}</td>
+                </tr>
               ))}
-            </div>
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 sm:col-span-3">
-              <p className="mb-2 text-[11px] uppercase tracking-widest text-slate-500">Top recommendations</p>
-              {['Quantify impact in your internship bullets', 'Add a links line (GitHub / LinkedIn)', 'Use consistent date formatting'].map((t, i) => (
-                <div key={t} className="flex items-center gap-2 py-1 text-[12px] text-slate-300">
-                  <span className="grid h-4 w-4 place-items-center rounded-full bg-brand-500/20 text-[9px] font-semibold text-brand-200">{i + 1}</span>
-                  {t}
-                </div>
-              ))}
-            </div>
-            <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4 sm:col-span-2">
-              <p className="mb-2 text-[11px] uppercase tracking-widest text-slate-500">Keywords</p>
-              <div className="flex flex-wrap gap-1.5">
-                {['React', 'Node.js', 'REST'].map((k) => (
-                  <span key={k} className="flex items-center gap-1 rounded-md bg-emerald-400/10 px-1.5 py-0.5 text-[11px] text-emerald-300">
-                    <CheckCircle2 className="h-3 w-3" />
-                    {k}
-                  </span>
-                ))}
-                {['Docker', 'CI/CD'].map((k) => (
-                  <span key={k} className="flex items-center gap-1 rounded-md bg-amber-400/10 px-1.5 py-0.5 text-[11px] text-amber-300">
-                    <AlertCircle className="h-3 w-3" />
-                    {k}
-                  </span>
-                ))}
-              </div>
-            </div>
-          </div>
+            </tbody>
+          </table>
+          <p className="mt-4 text-[10.5px] font-medium uppercase tracking-[0.06em] text-zinc-500">Top recommendation</p>
+          <p className="mt-1 text-[12px] text-zinc-300">Quantify the impact of your internship bullets — e.g. “reduced API latency by [X]%”.</p>
         </div>
       </div>
     </div>

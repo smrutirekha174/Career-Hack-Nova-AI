@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import { UploadCloud, FileText, X, CheckCircle2 } from 'lucide-react';
+import { Upload, FileText, X, Check } from 'lucide-react';
 import { validateResumeFile } from '../../utils/fileValidation';
 
 export default function FileDropzone({ file, onFile, onClear, disabled, progress, status }) {
@@ -15,35 +15,31 @@ export default function FileDropzone({ file, onFile, onClear, disabled, progress
 
   if (file) {
     const uploading = typeof progress === 'number' && progress < 100;
-    const ext = file.name.split('.').pop()?.toUpperCase();
     return (
-      <div className="rounded-xl border border-white/[0.09] bg-white/[0.02] p-3.5 animate-fade-in">
+      <div className="rounded-md border border-white/[0.09] px-3 py-2.5">
         <div className="flex items-center gap-3">
-          <span className="relative grid h-11 w-11 shrink-0 place-items-center rounded-lg bg-brand-500/12 text-brand-300 ring-1 ring-inset ring-brand-400/20">
-            <FileText className="h-5 w-5" aria-hidden />
-            <span className="absolute -bottom-1 -right-1 rounded bg-ink-700 px-1 text-[9px] font-semibold text-slate-300 ring-1 ring-white/10">{ext}</span>
-          </span>
+          <FileText className="h-4 w-4 shrink-0 text-zinc-500" aria-hidden />
           <div className="min-w-0 flex-1">
-            <p className="truncate text-sm font-medium text-slate-100">{file.name}</p>
-            <p className="flex items-center gap-1.5 text-xs text-slate-500">
+            <p className="truncate text-[13.5px] text-zinc-100">{file.name}</p>
+            <p className="flex items-center gap-1.5 text-[12px] text-zinc-500">
               {(file.size / 1024).toFixed(0)} KB
               {status === 'ready' && (
-                <span className="flex items-center gap-1 text-emerald-300">
-                  · <CheckCircle2 className="h-3 w-3" aria-hidden /> Text extracted
+                <span className="flex items-center gap-1 text-emerald-400">
+                  · <Check className="h-3 w-3" aria-hidden /> text extracted
                 </span>
               )}
-              {uploading && <span>· Uploading {progress}%</span>}
+              {uploading && <span>· uploading {progress}%</span>}
             </p>
           </div>
           {!disabled && (
-            <button onClick={onClear} className="grid h-8 w-8 place-items-center rounded-lg text-slate-500 transition hover:bg-white/[0.06] hover:text-white" aria-label="Remove file">
-              <X className="h-4 w-4" />
+            <button onClick={onClear} className="grid h-7 w-7 place-items-center rounded text-zinc-500 hover:bg-white/[0.06] hover:text-zinc-100" aria-label="Remove file">
+              <X className="h-3.5 w-3.5" />
             </button>
           )}
         </div>
         {uploading && (
-          <div className="mt-3 h-1 overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
-            <div className="h-full rounded-full bg-brand-400 transition-[width]" style={{ width: `${progress}%` }} />
+          <div className="mt-2 h-0.5 overflow-hidden rounded-full bg-white/[0.06]" role="progressbar" aria-valuenow={progress} aria-valuemin={0} aria-valuemax={100} aria-label="Upload progress">
+            <div className="h-full bg-zinc-300 transition-[width]" style={{ width: `${progress}%` }} />
           </div>
         )}
       </div>
@@ -66,20 +62,11 @@ export default function FileDropzone({ file, onFile, onClear, disabled, progress
           setDrag(false);
           pick(e.dataTransfer.files?.[0]);
         }}
-        className={`group relative flex w-full flex-col items-center justify-center overflow-hidden rounded-xl border border-dashed px-6 py-11 text-center transition-[border-color,background-color] ${drag ? 'border-brand-400 bg-brand-500/[0.08]' : 'border-white/[0.12] bg-white/[0.015] hover:border-brand-400/50 hover:bg-white/[0.03]'}`}
+        className={`flex w-full flex-col items-center justify-center rounded-md border border-dashed px-6 py-9 text-center transition-colors ${drag ? 'border-brand-500 bg-brand-500/[0.05]' : 'border-white/[0.14] hover:border-white/[0.24] hover:bg-white/[0.015]'}`}
       >
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-40" />
-        <span className={`relative mb-4 grid h-12 w-12 place-items-center rounded-xl bg-brand-500/12 text-brand-300 ring-1 ring-inset ring-brand-400/25 transition-transform ${drag ? 'scale-110' : 'group-hover:-translate-y-0.5'}`}>
-          <UploadCloud className="h-6 w-6" aria-hidden />
-        </span>
-        <span className="relative text-sm font-medium text-slate-100">
-          {drag ? 'Drop to upload' : (
-            <>
-              Drag & drop your resume, or <span className="text-brand-300 underline decoration-brand-400/40 underline-offset-4">browse</span>
-            </>
-          )}
-        </span>
-        <span className="relative mt-1.5 text-xs text-slate-500">PDF or DOCX · up to 5 MB · text-based files</span>
+        <Upload className="mb-2.5 h-5 w-5 text-zinc-500" aria-hidden />
+        <span className="text-[13.5px] text-zinc-200">{drag ? 'Drop to upload' : 'Drop your resume here, or click to browse'}</span>
+        <span className="mt-1 text-[12px] text-zinc-500">PDF or DOCX, up to 5 MB</span>
       </button>
       <input
         ref={inputRef}
@@ -93,7 +80,7 @@ export default function FileDropzone({ file, onFile, onClear, disabled, progress
         }}
       />
       {error && (
-        <p className="mt-2 text-[13px] text-rose-300" role="alert">
+        <p className="mt-2 text-[13px] text-red-400" role="alert">
           {error}
         </p>
       )}

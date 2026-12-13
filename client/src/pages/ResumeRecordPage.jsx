@@ -13,7 +13,7 @@ export default function ResumeRecordPage() {
   const { data, loading, error, reload } = useAsync(() => resumeService.get(id), [id]);
 
   const back = (
-    <Link to="/history" className="inline-flex items-center gap-2 rounded-xl px-3 py-2 text-sm text-slate-300 ring-1 ring-white/10 hover:bg-white/5">
+    <Link to="/history" className="inline-flex h-9 items-center gap-2 rounded-md border border-white/[0.1] px-3 text-[13.5px] text-zinc-300 hover:bg-white/[0.05]">
       <ArrowLeft className="h-4 w-4" aria-hidden /> Back to history
     </Link>
   );

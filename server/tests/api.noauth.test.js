@@ -83,3 +83,12 @@ describe('validation and safety', () => {
     expect(res.headers['set-cookie'].join(';')).toMatch(/rc_token=;/);
   });
 });
+
+describe('root route', () => {
+  test('GET / explains this is the API and links to the website', async () => {
+    const res = await request(app).get('/');
+    expect(res.status).toBe(200);
+    expect(res.body.data.name).toBe('CareerPilot AI API');
+    expect(res.body.data.website).toBe('http://localhost:5173');
+  });
+});

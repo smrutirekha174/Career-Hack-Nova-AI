@@ -1,19 +1,16 @@
-import { Check } from 'lucide-react';
-
-/** Horizontal step indicator for multi-stage flows. `current` is the 0-based active step. */
+/** Compact step indicator: "1 Upload › 2 Review › 3 Report". */
 export default function Steps({ steps, current }) {
   return (
-    <ol className="mb-7 flex items-center gap-2 overflow-x-auto text-[13px]" aria-label="Progress">
+    <ol className="mb-6 flex flex-wrap items-center gap-x-2 gap-y-1 text-[13px]" aria-label="Progress">
       {steps.map((label, i) => {
-        const done = i < current;
-        const active = i === current;
+        const state = i < current ? 'done' : i === current ? 'active' : 'todo';
         return (
-          <li key={label} className="flex shrink-0 items-center gap-2" aria-current={active ? 'step' : undefined}>
-            <span className={`grid h-6 w-6 place-items-center rounded-full text-[11px] font-semibold transition-colors ${done ? 'bg-emerald-400/15 text-emerald-300' : active ? 'bg-brand-500 text-white shadow-[0_0_16px_-2px_rgb(124_102_245/0.8)]' : 'bg-white/[0.05] text-slate-500'}`}>
-              {done ? <Check className="h-3.5 w-3.5" aria-hidden /> : i + 1}
+          <li key={label} className="flex items-center gap-2" aria-current={state === 'active' ? 'step' : undefined}>
+            <span className={`tabular ${state === 'active' ? 'text-zinc-100' : state === 'done' ? 'text-zinc-400' : 'text-zinc-600'}`}>
+              <span className={`mr-1.5 inline-grid h-[18px] w-[18px] place-items-center rounded text-[11px] ${state === 'active' ? 'bg-zinc-100 text-ink-900' : 'border border-white/[0.12]'}`}>{i + 1}</span>
+              {label}
             </span>
-            <span className={active ? 'font-medium text-slate-100' : done ? 'text-slate-300' : 'text-slate-500'}>{label}</span>
-            {i < steps.length - 1 && <span className={`mx-1 h-px w-8 sm:w-12 ${done ? 'bg-emerald-400/40' : 'bg-white/[0.08]'}`} aria-hidden />}
+            {i < steps.length - 1 && <span className="text-zinc-700" aria-hidden>/</span>}
           </li>
         );
       })}

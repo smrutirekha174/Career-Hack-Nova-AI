@@ -1,16 +1,14 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
-import { Send, ArrowRight, ArrowLeft, Flag, MessageSquareText, Bot, CheckCircle2, Circle, Lightbulb } from 'lucide-react';
+import { ArrowRight, ArrowLeft, MessageSquareText, CheckCircle2, Circle } from 'lucide-react';
 import { PageHeader } from '../layouts/AppLayout';
 import { Card } from '../components/ui/Card';
 import Button from '../components/ui/Button';
-import { Badge, ScoreBadge } from '../components/ui/Score';
-import { Avatar } from '../components/ProfileMenu';
+import { ScoreBadge } from '../components/ui/Score';
 import { AiWorking, ErrorState, Skeleton, EmptyState } from '../components/ui/Feedback';
 import FeedbackPanel from '../components/interview/FeedbackPanel';
 import FinalReport from '../components/interview/FinalReport';
 import { interviewService } from '../services/interviewService';
-import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { LABELS } from '../utils/format';
 
@@ -33,49 +31,32 @@ const writeDraft = (id, i, v) => {
   }
 };
 
-function InterviewerBubble({ question, index, total }) {
+function QuestionBlock({ question, index, total }) {
   return (
-    <div className="flex gap-3 animate-slide-up">
-      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-400 to-brand-600 text-white shadow-[0_0_20px_-4px_rgb(124_102_245/0.7)]" aria-hidden>
-        <Bot className="h-[18px] w-[18px]" />
-      </span>
-      <div className="min-w-0 flex-1">
-        <div className="mb-1.5 flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-medium text-slate-300">AI Interviewer</span>
-          <span className="text-slate-600">·</span>
-          <span className="text-slate-500">
-            Question {index + 1} of {total}
-          </span>
-          <Badge tone="indigo">{LABELS[question.category] || question.category}</Badge>
-          {question.focus && <Badge>{question.focus}</Badge>}
-        </div>
-        <div className="rounded-2xl rounded-tl-md border border-white/[0.08] bg-ink-800/80 px-5 py-4">
-          <p className="text-[16px] font-medium leading-relaxed text-slate-50 sm:text-[17px]">{question.text}</p>
-        </div>
-      </div>
+    <div>
+      <p className="mb-1.5 text-[12.5px] text-zinc-500">
+        Interviewer · Question {index + 1} of {total} · {LABELS[question.category] || question.category}
+        {question.focus ? ` · ${question.focus}` : ''}
+      </p>
+      <p className="text-[17px] font-medium leading-snug text-zinc-50">{question.text}</p>
     </div>
   );
 }
 
-function UserBubble({ name, text }) {
+function AnswerBlock({ text }) {
   return (
-    <div className="flex flex-row-reverse gap-3 animate-slide-up">
-      <Avatar name={name} size="h-9 w-9 text-sm" />
-      <div className="min-w-0 max-w-[85%]">
-        <p className="mb-1.5 text-right text-xs font-medium text-slate-400">You</p>
-        <div className="rounded-2xl rounded-tr-md border border-brand-400/20 bg-brand-500/[0.10] px-5 py-3.5">
-          <p className="whitespace-pre-wrap text-[14px] leading-relaxed text-slate-100">{text}</p>
-        </div>
-      </div>
+    <div>
+      <p className="mb-1.5 text-[12.5px] text-zinc-500">Your answer</p>
+      <p className="whitespace-pre-wrap border-l-2 border-white/[0.12] pl-4 text-[14px] leading-relaxed text-zinc-300">{text}</p>
     </div>
   );
 }
 
 function ProgressPanel({ session, index, onSelect, disabled }) {
   return (
-    <Card className="!p-4">
-      <p className="eyebrow mb-3 px-1">Questions</p>
-      <ol className="space-y-1">
+    <Card className="!p-2">
+      <p className="px-2 pb-1.5 pt-1 text-[12.5px] text-zinc-500">Questions</p>
+      <ol className="space-y-px">
         {session.questions.map((q, i) => {
           const active = i === index;
           return (
@@ -84,9 +65,9 @@ function ProgressPanel({ session, index, onSelect, disabled }) {
                 onClick={() => onSelect(i)}
                 disabled={disabled}
                 aria-current={active ? 'step' : undefined}
-                className={`flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-left text-[13px] transition ${active ? 'bg-white/[0.06] text-white' : 'text-slate-400 hover:bg-white/[0.03] hover:text-slate-200'}`}
+                className={`flex w-full items-center gap-2 rounded px-2 py-1.5 text-left text-[13px] transition-colors ${active ? 'bg-white/[0.07] text-zinc-100' : 'text-zinc-400 hover:bg-white/[0.03] hover:text-zinc-200'}`}
               >
-                {q.answer ? <CheckCircle2 className="h-4 w-4 shrink-0 text-emerald-400" aria-label="Answered" /> : <Circle className={`h-4 w-4 shrink-0 ${active ? 'text-brand-300' : 'text-slate-600'}`} aria-label="Not answered" />}
+                {q.answer ? <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-label="Answered" /> : <Circle className={`h-3.5 w-3.5 shrink-0 ${active ? 'text-zinc-300' : 'text-zinc-600'}`} aria-label="Not answered" />}
                 <span className="line-clamp-1 flex-1">
                   {i + 1}. {q.text}
                 </span>
@@ -102,7 +83,6 @@ function ProgressPanel({ session, index, onSelect, disabled }) {
 
 export default function InterviewSessionPage() {
   const { id } = useParams();
-  const { user } = useAuth();
   const toast = useToast();
   const [session, setSession] = useState(null);
   const [loadError, setLoadError] = useState(null);
@@ -201,7 +181,7 @@ export default function InterviewSessionPage() {
   if (session.status === 'completed') {
     return (
       <>
-        <PageHeader eyebrow="Interview complete" title="Your interview report" description={`${session.role} · ${LABELS[session.config.interviewType]} interview · ${LABELS[session.config.difficulty]}`} />
+        <PageHeader eyebrow="Interview report" title={session.role} description={`${LABELS[session.config.interviewType]} interview · ${LABELS[session.config.experienceLevel]} · ${LABELS[session.config.difficulty]}`} />
         <FinalReport session={session} />
       </>
     );
@@ -215,18 +195,18 @@ export default function InterviewSessionPage() {
         eyebrow={`${LABELS[session.config.interviewType]} interview · ${LABELS[session.config.experienceLevel]} · ${LABELS[session.config.difficulty]}`}
         title={session.role}
         actions={
-          <Button variant="secondary" icon={Flag} loading={finishing} disabled={!answeredCount || submitting} onClick={finish} title={answeredCount ? '' : 'Answer at least one question first'}>
+          <Button variant="secondary" loading={finishing} disabled={!answeredCount || submitting} onClick={finish} title={answeredCount ? '' : 'Answer at least one question first'}>
             {answeredCount === total ? 'Get final report' : 'End & get report'}
           </Button>
         }
       />
 
       <div className="mb-6">
-        <div className="mb-2 flex items-center justify-between text-[13px]">
-          <span className="text-slate-400">
-            Question <span className="font-semibold text-white">{index + 1}</span> of {total}
+        <div className="mb-2 flex items-center justify-between text-[12.5px]">
+          <span className="text-zinc-400">
+            Question <span className="text-zinc-100">{index + 1}</span> of {total}
           </span>
-          <span className="tabular text-slate-500">
+          <span className="tabular text-zinc-500">
             {answeredCount}/{total} answered · {pct}%
           </span>
         </div>
@@ -239,7 +219,7 @@ export default function InterviewSessionPage() {
               aria-label={`Question ${i + 1}${q.answer ? ' (answered)' : ''}`}
               disabled={submitting}
               onClick={() => goTo(i)}
-              className={`h-1.5 flex-1 rounded-full transition-colors ${i === index ? 'bg-brand-400 shadow-[0_0_10px_rgb(155_135_255/0.7)]' : q.answer ? 'bg-emerald-400/60' : 'bg-white/[0.08] hover:bg-white/[0.16]'}`}
+              className={`h-1 flex-1 rounded-full transition-colors ${i === index ? 'bg-zinc-200' : q.answer ? 'bg-emerald-500/70' : 'bg-white/[0.08] hover:bg-white/[0.16]'}`}
             />
           ))}
         </div>
@@ -247,7 +227,7 @@ export default function InterviewSessionPage() {
 
       {finishing && (
         <div className="mb-5">
-          <AiWorking title="Writing your final report" steps={['Reviewing every answer', 'Computing your breakdown', 'Building your study plan']} />
+          <AiWorking title="Writing your final report" steps={['Reviewing answers', 'Computing breakdown', 'Writing study plan']} />
         </div>
       )}
       {finishError && (
@@ -256,18 +236,16 @@ export default function InterviewSessionPage() {
         </div>
       )}
 
-      <div className="grid gap-5 lg:grid-cols-[1fr_290px]">
+      <div className="grid gap-6 lg:grid-cols-[1fr_260px]">
         {/* Interview room */}
-        <section key={index} className="surface space-y-6 p-4 sm:p-6" aria-label="Interview conversation">
-          <InterviewerBubble question={question} index={index} total={total} />
+        <section key={index} className="surface min-w-0 space-y-6 p-5 sm:p-6" aria-label="Interview">
+          <QuestionBlock question={question} index={index} total={total} />
 
           {question.answer && question.feedback ? (
             <>
-              <UserBubble name={user?.name} text={question.answer} />
-              <div className="border-t border-white/[0.06] pt-6">
-                <p className="eyebrow mb-4 flex items-center gap-2 !text-brand-300/90">
-                  <Bot className="h-3.5 w-3.5" aria-hidden /> Coach feedback
-                </p>
+              <AnswerBlock text={question.answer} />
+              <div className="border-t border-white/[0.06] pt-5">
+                <p className="mb-4 text-[13px] font-medium text-zinc-400">Feedback</p>
                 <FeedbackPanel feedback={question.feedback} />
               </div>
               <div className="flex flex-wrap justify-between gap-2 border-t border-white/[0.06] pt-5">
@@ -275,7 +253,7 @@ export default function InterviewSessionPage() {
                   Previous
                 </Button>
                 {isLast ? (
-                  <Button icon={Flag} loading={finishing} onClick={finish}>
+                  <Button loading={finishing} onClick={finish}>
                     Finish interview
                   </Button>
                 ) : (
@@ -287,12 +265,8 @@ export default function InterviewSessionPage() {
             </>
           ) : (
             <form onSubmit={submit} className="space-y-3">
-              {question.category === 'behavioral' && (
-                <p className="flex items-center gap-2 rounded-lg bg-amber-400/[0.06] px-3 py-2 text-xs text-amber-200/80">
-                  <Lightbulb className="h-3.5 w-3.5 shrink-0" aria-hidden /> Tip: structure your answer with STAR — Situation, Task, Action, Result.
-                </p>
-              )}
-              <div className="rounded-xl border border-white/[0.09] bg-ink-950/50 transition focus-within:border-brand-400/60 focus-within:ring-4 focus-within:ring-brand-500/15">
+              {question.category === 'behavioral' && <p className="text-[12.5px] text-zinc-500">Tip: structure your answer as Situation, Task, Action, Result.</p>}
+              <div className="rounded-md border border-white/[0.1] bg-ink-950 transition-colors focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500/60">
                 <label htmlFor="answer" className="sr-only">
                   Your answer
                 </label>
@@ -309,27 +283,29 @@ export default function InterviewSessionPage() {
                     if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) submit(e);
                   }}
                   placeholder="Type your answer as you would say it in the interview…"
-                  className="block min-h-44 w-full resize-y rounded-t-xl bg-transparent px-4 py-3.5 text-[14px] leading-relaxed text-slate-100 placeholder:text-slate-500 focus:outline-none disabled:opacity-60"
+                  className="block min-h-44 w-full resize-y rounded-t-md bg-transparent px-3.5 py-3 text-[14px] leading-relaxed text-zinc-100 placeholder:text-zinc-600 focus:outline-none disabled:opacity-60"
                 />
                 <div className="flex flex-wrap items-center gap-2 border-t border-white/[0.06] px-3 py-2.5">
-                  <span className="tabular text-xs text-slate-500">
+                  <span className="tabular text-xs text-zinc-500">
                     {wordCount} words · {answer.length}/{ANSWER_MAX}
                   </span>
-                  <span className="hidden text-xs text-slate-600 sm:inline">· Ctrl/⌘ + Enter to send</span>
+                  <span className="hidden text-xs text-zinc-600 sm:inline">
+                    · <span className="kbd">Ctrl</span> + <span className="kbd">Enter</span> to submit
+                  </span>
                   <div className="ml-auto flex gap-2">
                     {!isLast && (
                       <Button variant="ghost" size="sm" disabled={submitting} onClick={() => goTo(index + 1)}>
                         Skip
                       </Button>
                     )}
-                    <Button type="submit" size="sm" icon={Send} loading={submitting}>
+                    <Button type="submit" size="sm" loading={submitting}>
                       Submit answer
                     </Button>
                   </div>
                 </div>
               </div>
               {submitError && <ErrorState error={submitError} onRetry={wordCount >= 3 ? submit : undefined} title="Your answer was not lost" />}
-              {submitting && <AiWorking title="The coach is evaluating your answer" />}
+              {submitting && <AiWorking title="Evaluating your answer" />}
               <div className="flex">
                 <Button variant="ghost" size="sm" icon={ArrowLeft} disabled={index === 0 || submitting} onClick={() => goTo(index - 1)}>
                   Previous question
@@ -343,10 +319,7 @@ export default function InterviewSessionPage() {
         <aside className="hidden lg:block">
           <div className="space-y-4 lg:sticky lg:top-20">
             <ProgressPanel session={session} index={index} onSelect={goTo} disabled={submitting} />
-            <Card className="!p-4 text-[13px]">
-              <p className="eyebrow mb-2">How it works</p>
-              <p className="leading-relaxed text-slate-400">Answer each question in writing. The coach scores relevance, clarity, communication and technical accuracy, then suggests an improved version of your answer.</p>
-            </Card>
+            <p className="px-2 text-[12.5px] leading-relaxed text-zinc-500">Each answer is scored for relevance, clarity, communication and (where relevant) technical accuracy.</p>
           </div>
         </aside>
       </div>

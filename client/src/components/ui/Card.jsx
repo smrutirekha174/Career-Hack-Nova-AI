@@ -1,47 +1,45 @@
+/** Flat bordered surface. Use sparingly: prefer dividers inside one card over nested cards. */
 export function Card({ className = '', interactive = false, children, ...props }) {
   return (
-    <div className={`surface min-w-0 p-5 sm:p-6 ${interactive ? 'transition-[border-color,transform] duration-200 hover:-translate-y-0.5 hover:border-white/[0.14]' : ''} ${className}`} {...props}>
+    <div className={`surface min-w-0 p-5 ${interactive ? 'transition-colors hover:border-white/[0.14]' : ''} ${className}`} {...props}>
       {children}
     </div>
   );
 }
 
-export function IconTile({ icon: Icon, tone = 'brand', size = 'md' }) {
-  const tones = {
-    brand: 'bg-brand-500/12 text-brand-300 ring-brand-400/20',
-    sky: 'bg-sky-400/10 text-sky-soft ring-sky-300/20',
-    green: 'bg-emerald-400/10 text-emerald-300 ring-emerald-300/20',
-    amber: 'bg-amber-400/10 text-amber-300 ring-amber-300/20',
-    slate: 'bg-white/[0.05] text-slate-300 ring-white/10',
-  };
-  const sizes = { sm: 'h-8 w-8 rounded-lg [&>svg]:h-4 [&>svg]:w-4', md: 'h-9 w-9 rounded-[10px] [&>svg]:h-[18px] [&>svg]:w-[18px]', lg: 'h-11 w-11 rounded-xl [&>svg]:h-5 [&>svg]:w-5' };
+/** Small muted icon (kept for API compatibility; tone intentionally ignored to keep one accent). */
+export function IconTile({ icon: Icon, size = 'md' }) {
+  const s = size === 'lg' ? 'h-9 w-9 [&>svg]:h-[18px] [&>svg]:w-[18px]' : size === 'sm' ? 'h-7 w-7 [&>svg]:h-3.5 [&>svg]:w-3.5' : 'h-8 w-8 [&>svg]:h-4 [&>svg]:w-4';
   return (
-    <span className={`grid shrink-0 place-items-center ring-1 ring-inset ${tones[tone]} ${sizes[size]}`}>
+    <span className={`grid shrink-0 place-items-center rounded-md border border-white/[0.08] bg-white/[0.02] text-zinc-400 ${s}`}>
       <Icon aria-hidden />
     </span>
   );
 }
 
-export function CardHeader({ title, subtitle, icon, tone, action }) {
+/** Section header inside a card: title + optional description and action. Icons are optional and muted. */
+export function CardHeader({ title, subtitle, icon: Icon, action }) {
   return (
-    <div className="mb-5 flex items-start justify-between gap-3">
-      <div className="flex min-w-0 items-start gap-3">
-        {icon && <IconTile icon={icon} tone={tone} />}
-        <div className="min-w-0">
-          <h3 className="text-[15px] font-semibold leading-6">{title}</h3>
-          {subtitle && <p className="mt-0.5 text-[13px] text-slate-500">{subtitle}</p>}
-        </div>
+    <div className="mb-4 flex items-start justify-between gap-3">
+      <div className="min-w-0">
+        <h3 className="flex items-center gap-2 text-[14px] font-semibold text-zinc-100">
+          {Icon && <Icon className="h-4 w-4 text-zinc-500" aria-hidden />}
+          {title}
+        </h3>
+        {subtitle && <p className="mt-0.5 text-[13px] text-zinc-500">{subtitle}</p>}
       </div>
       {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
 
-/** Small labelled section divider used inside cards. */
 export function SectionLabel({ icon: Icon, children, className = '' }) {
   return (
-    <p className={`mb-2.5 flex items-center gap-2 eyebrow ${className}`}>
-      {Icon && <Icon className="h-3.5 w-3.5" aria-hidden />} {children}
+    <p className={`mb-2 flex items-center gap-1.5 eyebrow ${className}`}>
+      {Icon && <Icon className="h-3 w-3" aria-hidden />} {children}
     </p>
   );
 }
+
+/** Thin horizontal rule. */
+export const Divider = ({ className = '' }) => <div className={`h-px bg-white/[0.06] ${className}`} />;

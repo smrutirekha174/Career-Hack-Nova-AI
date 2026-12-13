@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { Play, Briefcase, Users, Code2, Brain, Shuffle, Gauge, ListOrdered, MessagesSquare, CheckCircle2 } from 'lucide-react';
+import { Briefcase, Users, Code2, Brain, Shuffle, Gauge, ListOrdered, MessagesSquare } from 'lucide-react';
 import { PageHeader } from '../layouts/AppLayout';
 import { Card, CardHeader } from '../components/ui/Card';
 import Button from '../components/ui/Button';
@@ -60,18 +60,18 @@ export default function InterviewSetupPage() {
 
   return (
     <>
-      <PageHeader eyebrow="AI tool" title="Mock Interview" description="Configure a realistic interview. The AI interviewer asks one question at a time and coaches you on every answer." />
-      <form onSubmit={start} noValidate className="grid gap-5 lg:grid-cols-3">
-        <div className="space-y-5 lg:col-span-2">
+      <PageHeader title="Mock Interview" description="Set up the interview. Questions are asked one at a time, and each answer gets specific feedback." />
+      <form onSubmit={start} noValidate className="grid gap-6 lg:grid-cols-3">
+        <div className="min-w-0 space-y-6 lg:col-span-2">
           <Card>
-            <CardHeader icon={Briefcase} title="The role" subtitle="Questions are generated specifically for this position" />
+            <CardHeader title="Role" subtitle="Questions are written for this position" />
             <div className="space-y-4">
               <Input label="Job role" icon={Briefcase} required placeholder="e.g. Data Analyst, Java Backend Developer, HR Executive" maxLength={100} value={form.role} onChange={set('role')} error={touched ? roleError : null} />
               <Textarea label="Job description" hint="Optional, but makes the questions far more relevant." rows={5} maxLength={10000} value={form.jobDescription} onChange={set('jobDescription')} placeholder="Paste the job description here…" />
             </div>
           </Card>
           <Card>
-            <CardHeader icon={Gauge} tone="sky" title="Interview format" />
+            <CardHeader title="Format" />
             <div className="space-y-5">
               <Segmented label="Interview type" name="type" options={TYPES} value={form.interviewType} onChange={set('interviewType')} />
               <Segmented label="Experience level" name="level" options={LEVELS} value={form.experienceLevel} onChange={set('experienceLevel')} />
@@ -85,41 +85,32 @@ export default function InterviewSetupPage() {
 
         <div className="lg:col-span-1">
           <div className="space-y-4 lg:sticky lg:top-20">
-            <Card className="relative overflow-hidden">
-              <div className="pointer-events-none absolute -right-10 -top-10 h-40 w-40 rounded-full bg-brand-500/20 blur-3xl" />
-              <p className="eyebrow mb-4">Session summary</p>
-              <dl className="relative space-y-3 text-[13.5px]">
+            <Card>
+              <h3 className="mb-3 text-[14px] font-semibold">Summary</h3>
+              <dl className="divide-y divide-white/[0.06] border-y border-white/[0.06] text-[13px]">
                 {[
                   [Briefcase, 'Role', form.role.trim() || '—'],
                   [MessagesSquare, 'Type', LABELS[form.interviewType]],
                   [Users, 'Level', LABELS[form.experienceLevel]],
                   [Gauge, 'Difficulty', LABELS[form.difficulty]],
                   [ListOrdered, 'Questions', form.questionCount],
-                ].map(([Icon, k, v]) => (
-                  <div key={k} className="flex items-center justify-between gap-3">
-                    <dt className="flex items-center gap-2 text-slate-500">
-                      <Icon className="h-3.5 w-3.5" aria-hidden /> {k}
-                    </dt>
-                    <dd className="truncate font-medium text-slate-200">{v}</dd>
+                ].map(([, k, v]) => (
+                  <div key={k} className="flex items-center justify-between gap-3 py-2">
+                    <dt className="text-zinc-500">{k}</dt>
+                    <dd className="truncate font-medium text-zinc-200">{v}</dd>
                   </div>
                 ))}
               </dl>
-              <div className="relative mt-6">
+              <div className="mt-4">
                 {loading ? null : (
-                  <Button type="submit" size="lg" icon={Play} className="w-full">
+                  <Button type="submit" size="lg" className="w-full">
                     Start interview
                   </Button>
                 )}
               </div>
-              <ul className="relative mt-5 space-y-1.5 border-t border-white/[0.06] pt-4 text-xs text-slate-500">
-                {['One question at a time', 'Feedback after every answer', 'Final readiness report'].map((t) => (
-                  <li key={t} className="flex items-center gap-2">
-                    <CheckCircle2 className="h-3.5 w-3.5 text-emerald-400/70" aria-hidden /> {t}
-                  </li>
-                ))}
-              </ul>
+              <p className="mt-3 text-[12.5px] leading-relaxed text-zinc-500">You can skip questions and end early. The final report is written once you finish.</p>
             </Card>
-            {loading && <AiWorking title="Preparing your interview" steps={['Reading the role', 'Calibrating difficulty', 'Writing tailored questions']} />}
+            {loading && <AiWorking title="Preparing your interview" steps={['Reading the role', 'Setting difficulty', 'Writing questions']} />}
             {error && <ErrorState error={error} onRetry={start} title="Could not generate questions — your settings are kept" />}
           </div>
         </div>

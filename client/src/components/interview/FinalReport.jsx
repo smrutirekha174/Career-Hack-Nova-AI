@@ -1,19 +1,17 @@
 import { Link } from 'react-router-dom';
-import { Trophy, ThumbsUp, AlertTriangle, ListChecks, BookOpen, BarChart3, ChevronDown, RotateCcw } from 'lucide-react';
+import { ChevronDown } from 'lucide-react';
 import { Card, CardHeader } from '../ui/Card';
-import { ScoreRing, ScoreBar, Badge } from '../ui/Score';
+import { ScoreRing } from '../ui/Score';
 import FeedbackPanel from './FeedbackPanel';
 import { LABELS, formatDateTime, scoreTone } from '../../utils/format';
 
-const READY_TONE = { not_ready: 'red', needs_practice: 'amber', almost_ready: 'indigo', ready: 'green' };
+const READY_CLS = { not_ready: 'text-red-400', needs_practice: 'text-amber-400', almost_ready: 'text-zinc-200', ready: 'text-emerald-400' };
 
-function Bullets({ items }) {
+function List({ items }) {
   return (
-    <ul className="space-y-2">
+    <ul className="list-disc space-y-1 pl-4 text-[13.5px] leading-relaxed text-zinc-300 marker:text-zinc-600">
       {items.map((s, i) => (
-        <li key={i} className="flex gap-2 text-sm text-slate-300">
-          <span className="mt-2 h-1.5 w-1.5 shrink-0 rounded-full bg-brand-400/70" /> {s}
-        </li>
+        <li key={i}>{s}</li>
       ))}
     </ul>
   );
@@ -22,100 +20,87 @@ function Bullets({ items }) {
 export default function FinalReport({ session }) {
   const s = session.summary;
   const b = s.breakdown;
+  const avgs = [
+    ['Relevance', b.relevance],
+    ['Clarity', b.clarity],
+    ['Communication', b.communication],
+    ['Technical', b.technicalCorrectness],
+  ];
+
   return (
-    <div className="space-y-6 animate-slide-up">
-      <Card className="relative flex flex-col gap-6 overflow-hidden sm:flex-row sm:items-center">
-        <div className="bg-grid pointer-events-none absolute inset-0 opacity-30" />
-        <div className="pointer-events-none absolute -right-20 -top-20 h-64 w-64 rounded-full blur-3xl" style={{ background: scoreTone(session.finalScore).hex, opacity: 0.1 }} />
-        <div className="relative">
-          <ScoreRing score={session.finalScore} size={156} stroke={10} label="Overall" sublabel={scoreTone(session.finalScore).label} />
-        </div>
-        <div className="relative flex-1">
-          <div className="flex flex-wrap items-center gap-2">
-            <Trophy className="h-5 w-5 text-amber-300" aria-hidden />
-            <h2 className="text-xl font-semibold">Interview readiness</h2>
-            <Badge tone={READY_TONE[s.readinessLevel]}>{LABELS[s.readinessLevel]}</Badge>
+    <div className="space-y-6">
+      {/* Summary */}
+      <Card className="!p-0">
+        <div className="flex flex-col gap-5 p-5 sm:flex-row sm:items-start">
+          <ScoreRing score={session.finalScore} size={140} label="Overall score" />
+          <div className="sm:border-l sm:border-white/[0.06] sm:pl-5">
+            <p className={`text-[14px] font-medium ${READY_CLS[s.readinessLevel]}`}>{LABELS[s.readinessLevel]}</p>
+            <p className="mt-1.5 max-w-2xl text-[14px] leading-relaxed text-zinc-300">{s.summary}</p>
+            <p className="mt-2 max-w-2xl text-[13px] leading-relaxed text-zinc-500">{s.readinessExplanation}</p>
+            <p className="mt-3 text-[12px] text-zinc-600">
+              Answered {b.answered} of {b.total} · completed {formatDateTime(session.completedAt)} · unanswered questions count as 0
+            </p>
           </div>
-          <p className="mt-3 text-[14.5px] leading-relaxed text-slate-200">{s.summary}</p>
-          <p className="mt-2 text-sm text-slate-400">{s.readinessExplanation}</p>
-          <p className="mt-3 text-xs text-slate-500">
-            {session.role} · {LABELS[session.config.interviewType]} · {LABELS[session.config.difficulty]} · answered {b.answered}/{b.total} · {formatDateTime(session.completedAt)}
-          </p>
+        </div>
+        <dl className="grid grid-cols-2 border-t border-white/[0.06] sm:grid-cols-4">
+          {avgs.map(([k, v], i) => (
+            <div key={k} className={`px-5 py-3 ${i ? 'sm:border-l' : ''} ${i % 2 ? 'border-l' : ''} ${i >= 2 ? 'border-t sm:border-t-0' : ''} border-white/[0.06]`}>
+              <dt className="text-[12px] text-zinc-500">{k}</dt>
+              <dd className={`tabular text-[17px] font-semibold ${typeof v === 'number' ? scoreTone(v).text : 'text-zinc-600'}`}>{typeof v === 'number' ? v : 'n/a'}</dd>
+            </div>
+          ))}
+        </dl>
+      </Card>
+
+      {/* Strengths / weaknesses */}
+      <Card className="!p-0">
+        <div className="grid md:grid-cols-2 md:divide-x md:divide-white/[0.06]">
+          <div className="p-5">
+            <h3 className="mb-3 text-[14px] font-semibold">Strengths</h3>
+            <List items={s.strengths} />
+          </div>
+          <div className="border-t border-white/[0.06] p-5 md:border-t-0">
+            <h3 className="mb-3 text-[14px] font-semibold">Weaknesses</h3>
+            <List items={s.weaknesses} />
+          </div>
         </div>
       </Card>
 
-      <div className="grid gap-6 lg:grid-cols-2">
+      <div className="grid gap-6 md:grid-cols-[1.4fr_1fr]">
         <Card>
-          <CardHeader icon={BarChart3} title="Performance breakdown" subtitle="Averages across your answered questions" />
-          <div className="space-y-3">
-            <ScoreBar label="Relevance" score={b.relevance} />
-            <ScoreBar label="Clarity" score={b.clarity} />
-            <ScoreBar label="Communication" score={b.communication} />
-            <ScoreBar label="Technical correctness" score={b.technicalCorrectness} />
-          </div>
-          <div className="mt-6 flex items-end gap-2" role="img" aria-label="Score per question">
-            {b.perQuestion.map((q) => (
-              <div key={q.index} className="flex flex-1 flex-col items-center gap-1">
-                <span className="tabular text-[11px] text-slate-400">{q.score ?? '—'}</span>
-                <div className="flex h-24 w-full items-end overflow-hidden rounded-md bg-white/[0.04]">
-                  <div className="w-full rounded-md transition-[height] duration-700" style={{ height: `${q.score ?? 0}%`, background: `linear-gradient(180deg, ${scoreTone(q.score).hex}, ${scoreTone(q.score).hex2})` }} />
-                </div>
-                <span className="text-[11px] text-slate-500">Q{q.index + 1}</span>
-              </div>
-            ))}
-          </div>
-        </Card>
-        <div className="space-y-6">
-          <Card>
-            <CardHeader icon={ThumbsUp} tone="green" title="Strengths" />
-            <Bullets items={s.strengths} />
-          </Card>
-          <Card>
-            <CardHeader icon={AlertTriangle} tone="amber" title="Weaknesses" />
-            <Bullets items={s.weaknesses} />
-          </Card>
-        </div>
-      </div>
-
-      <div className="grid gap-6 lg:grid-cols-2">
-        <Card>
-          <CardHeader icon={ListChecks} title="Improvement recommendations" />
-          <Bullets items={s.recommendations} />
+          <CardHeader title="Recommendations" />
+          <List items={s.recommendations} />
         </Card>
         <Card>
-          <CardHeader icon={BookOpen} tone="sky" title="Topics to study" />
-          <div className="flex flex-wrap gap-2">
-            {s.topicsToStudy.map((t) => (
-              <Badge key={t} tone="indigo">
-                {t}
-              </Badge>
-            ))}
-          </div>
+          <CardHeader title="Topics to study" />
+          <List items={s.topicsToStudy} />
         </Card>
       </div>
 
-      <Card>
-        <CardHeader title="Question-by-question review" />
-        <div className="space-y-3">
+      {/* Per-question review */}
+      <Card className="!p-0">
+        <h3 className="px-5 pb-3 pt-4 text-[14px] font-semibold">Question by question</h3>
+        <div className="divide-y divide-white/[0.05] border-t border-white/[0.06]">
           {session.questions.map((q, i) => (
-            <details key={i} className="group rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-              <summary className="flex cursor-pointer list-none items-start gap-3">
-                <span className="mt-0.5 text-xs font-semibold text-brand-300">Q{i + 1}</span>
-                <span className="flex-1 text-sm text-slate-200">{q.text}</span>
-                <Badge tone={scoreTone(q.feedback?.score).badge}>{q.feedback ? `${q.feedback.score}` : 'Skipped'}</Badge>
-                <ChevronDown className="h-4 w-4 text-slate-500 transition group-open:rotate-180" aria-hidden />
+            <details key={i} className="group">
+              <summary className="flex cursor-pointer list-none items-start gap-3 px-5 py-3 hover:bg-white/[0.02]">
+                <span className="tabular w-6 shrink-0 pt-px text-[13px] text-zinc-600">{i + 1}.</span>
+                <span className="min-w-0 flex-1 text-[13.5px] text-zinc-200">{q.text}</span>
+                <span className="hidden shrink-0 text-[12px] text-zinc-500 sm:inline">{LABELS[q.category] || q.category}</span>
+                <span className={`tabular w-14 shrink-0 text-right text-[13px] font-medium ${q.feedback ? scoreTone(q.feedback.score).text : 'text-zinc-600'}`}>{q.feedback ? q.feedback.score : 'skipped'}</span>
+                <ChevronDown className="mt-0.5 h-3.5 w-3.5 shrink-0 text-zinc-600 transition group-open:rotate-180" aria-hidden />
               </summary>
-              <div className="mt-4 space-y-4 border-t border-white/[0.06] pt-4">
+              <div className="space-y-5 px-5 pb-5 pl-14">
                 {q.answer ? (
                   <>
                     <div>
-                      <p className="mb-1 text-xs font-medium uppercase tracking-wider text-slate-500">Your answer</p>
-                      <p className="whitespace-pre-wrap text-sm text-slate-300">{q.answer}</p>
+                      <p className="mb-1.5 text-[12.5px] text-zinc-500">Your answer</p>
+                      <p className="whitespace-pre-wrap border-l-2 border-white/[0.12] pl-4 text-[13.5px] leading-relaxed text-zinc-300">{q.answer}</p>
                     </div>
                     {q.feedback && <FeedbackPanel feedback={q.feedback} />}
                   </>
                 ) : (
-                  <p className="text-sm text-slate-500">Not answered.</p>
+                  <p className="text-[13px] text-zinc-500">Not answered.</p>
                 )}
               </div>
             </details>
@@ -123,11 +108,11 @@ export default function FinalReport({ session }) {
         </div>
       </Card>
 
-      <div className="flex flex-wrap gap-3">
-        <Link to="/interview" className="inline-flex h-10 items-center gap-2 rounded-[10px] bg-brand-500 px-5 text-sm font-medium text-white hover:bg-brand-400">
-          <RotateCcw className="h-4 w-4" aria-hidden /> Practice again
+      <div className="flex flex-wrap gap-2">
+        <Link to="/interview" className="inline-flex h-9 items-center rounded-md bg-brand-500 px-3.5 text-[13.5px] font-medium text-white hover:bg-brand-600">
+          Practice again
         </Link>
-        <Link to="/history" className="inline-flex h-10 items-center rounded-[10px] border border-white/10 px-5 text-sm font-medium text-slate-300 hover:bg-white/[0.05]">
+        <Link to="/history" className="inline-flex h-9 items-center rounded-md border border-white/[0.1] px-3.5 text-[13.5px] text-zinc-200 hover:bg-white/[0.05]">
           Compare with past attempts
         </Link>
       </div>

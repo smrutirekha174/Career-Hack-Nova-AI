@@ -39,6 +39,21 @@ function createApp() {
 
   app.get('/api/health', (req, res) => res.json({ success: true, data: { status: 'ok' } }));
 
+  // Friendly response at the API root so visitors who open the server URL know where to go.
+  app.get('/', (req, res) => {
+    const website = env.clientOrigins.find((o) => o.startsWith('https://')) || env.clientOrigins[0] || null;
+    res.json({
+      success: true,
+      data: {
+        name: 'CareerPilot AI API',
+        status: 'running',
+        message: website ? `This is the API server. Open the website at ${website}` : 'This is the API server.',
+        website,
+        health: '/api/health',
+      },
+    });
+  });
+
   app.use('/api', globalLimiter);
   app.use('/api/auth', authRoutes);
   app.use('/api/resume', resumeRoutes);

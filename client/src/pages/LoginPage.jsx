@@ -32,23 +32,23 @@ export default function LoginPage() {
   };
 
   return (
-    <div className="animate-slide-up">
-      <h1 className="text-[28px] font-semibold tracking-tight">Welcome back</h1>
-      <p className="mt-2 text-[15px] text-slate-400">Log in to continue your interview prep.</p>
-      <form onSubmit={submit} className="mt-8 space-y-4">
+    <div>
+      <h1 className="text-[22px] font-semibold">Welcome back</h1>
+      <p className="mt-1 text-[13.5px] text-zinc-400">Log in to continue your interview prep.</p>
+      <form onSubmit={submit} className="mt-6 space-y-4 rounded-[var(--radius-card)] border border-white/[0.07] bg-ink-850 p-5">
         {error && <ErrorState error={error} title="Login failed" />}
         <Input label="Email" type="email" icon={Mail} autoComplete="email" required maxLength={254} value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} placeholder="you@example.com" />
         <PasswordInput label="Password" icon={Lock} autoComplete="current-password" required maxLength={128} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} placeholder="Your password" />
-        <Button type="submit" size="lg" className="mt-2 w-full" loading={loading} iconRight={ArrowRight}>
+        <Button type="submit" size="lg" className="w-full" loading={loading} iconRight={ArrowRight}>
           {loading ? 'Logging in…' : 'Log in'}
         </Button>
       </form>
-      <div className="my-7 flex items-center gap-3 text-xs text-slate-600">
-        <span className="h-px flex-1 bg-white/[0.07]" /> New to CareerPilot? <span className="h-px flex-1 bg-white/[0.07]" />
-      </div>
-      <Link to="/register" className="flex h-11 w-full items-center justify-center rounded-[11px] border border-white/[0.1] bg-white/[0.03] text-sm font-medium text-slate-200 transition hover:border-white/[0.18] hover:bg-white/[0.06]">
-        Create a free account
-      </Link>
+      <p className="mt-5 text-center text-[13px] text-zinc-500">
+        New to CareerPilot?{' '}
+        <Link to="/register" className="text-zinc-200 underline decoration-white/20 underline-offset-4 hover:decoration-white/60">
+          Create an account
+        </Link>
+      </p>
     </div>
   );
 }
