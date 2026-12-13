@@ -6,6 +6,7 @@ import Button from '../ui/Button';
 import { resumeService } from '../../services/resumeService';
 import { useToast } from '../../context/ToastContext';
 import { downloadBlob, scoreTone } from '../../utils/format';
+import Lead from '../ui/Lead';
 
 export default function TailorResult({ record, originalText }) {
   const r = record.result;
@@ -49,8 +50,7 @@ export default function TailorResult({ record, originalText }) {
         <div className="grid gap-8 p-6 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-10">
           <ScoreRing score={r.matchScore} size={150} stroke={10} label="Job match" sublabel={scoreTone(r.matchScore).label} />
           <div className="min-w-0 self-center">
-            {target && <p className="eyebrow mb-3">{target}</p>}
-            <p className="display text-[22px] leading-snug">{r.matchSummary}</p>
+            <Lead text={r.matchSummary} label={target || 'Match summary'} />
           </div>
         </div>
         <div className="grid gap-px border-t border-slate-200 bg-slate-200 md:grid-cols-2">

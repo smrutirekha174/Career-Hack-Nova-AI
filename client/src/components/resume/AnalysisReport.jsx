@@ -2,6 +2,7 @@ import { ArrowRight, AlertTriangle } from 'lucide-react';
 import { SectionTitle } from '../ui/Card';
 import { ScoreRing, Badge } from '../ui/Score';
 import { scoreTone } from '../../utils/format';
+import Lead from '../ui/Lead';
 
 const PRIORITY = { high: 'red', medium: 'amber', low: 'slate' };
 
@@ -54,9 +55,8 @@ export default function AnalysisReport({ result, fileName }) {
         <div className="grid gap-8 p-6 sm:p-8 md:grid-cols-[auto_minmax(0,1fr)] md:gap-10">
           <ScoreRing score={r.overallScore} size={164} stroke={10} label="Overall score" sublabel={tone.label} />
           <div className="min-w-0 self-center">
-            {fileName && <p className="eyebrow mb-3">{fileName}</p>}
-            <p className="display text-[22px] leading-snug sm:text-[24px]">{r.summary}</p>
-            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 text-[13px]">
+            <Lead text={r.summary} label={fileName || 'Summary'} />
+            <dl className="mt-6 flex flex-wrap gap-x-8 gap-y-3 border-t border-slate-100 pt-5 text-[13px]">
               <div>
                 <dt className="text-slate-500">Strongest section</dt>
                 <dd className="mt-0.5 font-medium text-slate-900">
