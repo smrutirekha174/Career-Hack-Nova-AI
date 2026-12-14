@@ -48,6 +48,7 @@
 - **Database:** MongoDB Atlas + Mongoose
 - **Auth:** bcryptjs (cost 10) + JWT stored in an **httpOnly, Secure, SameSite=Lax cookie** (never in localStorage)
 - **AI API / Model:** Google Gemini via `@google/genai`. The model is set by `GEMINI_MODEL` (default `gemini-3.5-flash`). It runs in JSON mode with a response schema, and every response is validated with zod.
+- **Backup LLM:** if Gemini fails or runs out of quota, the same request goes to any OpenAI-compatible API (default: Groq, `llama-3.3-70b-versatile`), set with `FALLBACK_AI_API_KEY` / `FALLBACK_AI_BASE_URL` / `FALLBACK_AI_MODEL`. Its answers pass the same zod validation.
 - **Parsing / export:** `pdf-parse` (PDF), `mammoth` (DOCX), `pdfkit` (PDF export)
 
 ```

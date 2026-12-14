@@ -23,5 +23,11 @@ services:
         sync: false
       - key: GEMINI_MODEL
         value: gemini-3.5-flash
+      - key: FALLBACK_AI_API_KEY
+        sync: false
+      - key: FALLBACK_AI_BASE_URL
+        value: https://api.groq.com/openai/v1
+      - key: FALLBACK_AI_MODEL
+        value: llama-3.3-70b-versatile
       - key: CLIENT_ORIGIN
         sync: false

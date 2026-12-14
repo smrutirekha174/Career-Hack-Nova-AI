@@ -1,7 +1,7 @@
 'use strict';
 jest.mock('../src/config/ai', () => {
   const generateContent = jest.fn();
-  return { getAiClient: () => ({ models: { generateContent } }), AI_MODEL: 'test-model', __generateContent: generateContent };
+  return { getAiClient: () => ({ models: { generateContent } }), getFallbackConfig: () => null, AI_MODEL: 'test-model', __generateContent: generateContent };
 });
 
 const { __generateContent: generateContent } = require('../src/config/ai');

@@ -14,6 +14,13 @@ const env = {
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || '1d',
   geminiApiKey: process.env.GEMINI_API_KEY || '',
   geminiModel: process.env.GEMINI_MODEL || 'gemini-3.5-flash',
+  // Backup LLM: any OpenAI-compatible chat-completions API (Groq, OpenRouter, OpenAI, Mistral, ...).
+  fallbackApiKey: process.env.FALLBACK_AI_API_KEY || '',
+  fallbackBaseUrl: (process.env.FALLBACK_AI_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, ''),
+  fallbackModel: process.env.FALLBACK_AI_MODEL || 'llama-3.3-70b-versatile',
+  fallbackMaxTokens: Number(process.env.FALLBACK_AI_MAX_TOKENS) || 4096,
+  // After Gemini reports quota exhaustion, skip it for this long and go straight to the backup.
+  primaryCooldownMs: Number(process.env.AI_PRIMARY_COOLDOWN_MS) || 10 * 60 * 1000,
   clientOrigins: (process.env.CLIENT_ORIGIN || 'http://localhost:5173')
     .split(',')
     .map((o) => o.trim().replace(/\/$/, ''))
@@ -27,10 +34,14 @@ function assertEnv() {
   const problems = [];
   if (!env.mongoUri) problems.push('MONGO_URI is not set');
   if (!env.jwtSecret || env.jwtSecret.length < 32) problems.push('JWT_SECRET must be at least 32 characters');
-  if (!env.geminiApiKey) problems.push('GEMINI_API_KEY is not set (AI features will be unavailable)');
+  if (!env.geminiApiKey && !env.fallbackApiKey) {
+    problems.push('AI_KEYS: neither GEMINI_API_KEY nor FALLBACK_AI_API_KEY is set (AI features will be unavailable)');
+  } else if (!env.geminiApiKey) {
+    console.warn('[config] GEMINI_API_KEY is not set; using only the backup LLM (FALLBACK_AI_API_KEY)');
+  }
   if (isProd && env.clientOrigins.some((o) => o === '*')) problems.push('CLIENT_ORIGIN must not be "*" in production');
 
-  const fatal = problems.filter((p) => !p.startsWith('GEMINI_API_KEY') || isProd);
+  const fatal = problems.filter((p) => !p.startsWith('AI_KEYS') || isProd);
   problems.forEach((p) => console.warn(`[config] ${p}`));
   if (fatal.length) {
     throw new Error(`Invalid configuration: ${fatal.join('; ')}`);

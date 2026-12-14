@@ -83,7 +83,7 @@ Status key: ✅ verified · ⏳ must be done by the team (needs your accounts or
 ## 9. Environment variables
 | Check | Result |
 |---|---|
-| `config/env.js` validates `MONGO_URI`, `JWT_SECRET` length, `GEMINI_API_KEY` (required in prod), `CLIENT_ORIGIN` | ✅ Verified: the server refuses to start without them |
+| `config/env.js` validates `MONGO_URI`, `JWT_SECRET` length, an AI key — `GEMINI_API_KEY` or `FALLBACK_AI_API_KEY` (at least one required in prod), `CLIENT_ORIGIN` | ✅ Verified: the server refuses to start without them |
 | Render/Vercel variables set in dashboards only | ⏳ |
 
 ## 10. Deployment checks

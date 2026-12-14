@@ -11,4 +11,15 @@ function getAiClient() {
   return client;
 }
 
-module.exports = { getAiClient, AI_MODEL: env.geminiModel };
+/** Backup provider settings (OpenAI-compatible chat completions), or null when not configured. */
+function getFallbackConfig() {
+  if (!env.fallbackApiKey) return null;
+  return {
+    apiKey: env.fallbackApiKey,
+    baseUrl: env.fallbackBaseUrl,
+    model: env.fallbackModel,
+    maxTokens: env.fallbackMaxTokens,
+  };
+}
+
+module.exports = { getAiClient, getFallbackConfig, AI_MODEL: env.geminiModel };

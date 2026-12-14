@@ -317,6 +317,8 @@ Other limits: each AI call has a maximum output length; inputs are capped (resum
 
 The model is chosen with the environment variable `GEMINI_MODEL` (default `gemini-3.5-flash`), so it can be changed without editing code.
 
+**Backup AI.** Free AI keys have daily limits. If Gemini runs out of quota, is down or gives a broken answer, `aiService.js` automatically sends the same request to a second AI provider. The backup can be any service that speaks the common "OpenAI-compatible" format; the default is **Groq** running Llama 3.3 70B. It is set with three variables: `FALLBACK_AI_API_KEY`, `FALLBACK_AI_BASE_URL` and `FALLBACK_AI_MODEL`. After a quota error, Gemini is skipped for 10 minutes so users don't wait for a request that will fail. The backup's answers go through exactly the same JSON schema check, so the pages look the same whichever AI answered. If both providers fail, the user sees an error — never a made-up result.
+
 ---
 
 ## 7. The database: what we store
@@ -439,7 +441,7 @@ GitHub repo ──push──► Vercel builds client/  ─► https://careerhack
 
 - **Vercel** (frontend): root directory `client`, runs `npm run build`, and serves the `dist` folder. `client/vercel.json` contains a **rewrite**: any request to `/api/...` is forwarded to the Render server. Because the browser only ever talks to the Vercel address, the login cookie counts as "first-party" and works even in Incognito mode and on Safari.
 - **Render** (backend): root directory `server`, build command `npm install --omit=dev`, start command `npm start`. Secrets are set in Render's **Environment** page:
-  `NODE_ENV, NODE_VERSION, MONGO_URI, JWT_SECRET, JWT_EXPIRES_IN, GEMINI_API_KEY, GEMINI_MODEL, CLIENT_ORIGIN`.
+  `NODE_ENV, NODE_VERSION, MONGO_URI, JWT_SECRET, JWT_EXPIRES_IN, GEMINI_API_KEY, GEMINI_MODEL, FALLBACK_AI_API_KEY, FALLBACK_AI_BASE_URL, FALLBACK_AI_MODEL, CLIENT_ORIGIN`.
 - **`CLIENT_ORIGIN`** must list the exact website address(es), otherwise the server answers "Origin not allowed".
 - **MongoDB Atlas** network access allows `0.0.0.0/0` because Render's free tier has no fixed IP address; the strong database password protects it.
 - Every `git push` to `main` redeploys both automatically.
@@ -489,6 +491,7 @@ Common problems:
 | "Origin not allowed" | Add the website address to `CLIENT_ORIGIN` |
 | `MongoServerSelectionError` | Atlas Network Access must allow your IP or `0.0.0.0/0` |
 | AI says "model unavailable" | Set `GEMINI_MODEL` to a model listed in Google AI Studio |
+| AI says "quota was reached" | Add a backup key in `FALLBACK_AI_API_KEY` (e.g. a free Groq key), or wait for the quota to reset |
 
 ---
 

@@ -71,7 +71,7 @@ cd client && npm audit --omit=dev
 - [ ] No mocked AI responses outside `tests/`.
 
 ## 9. Environment variable verification
-- [ ] `config/env.js` refuses to start in production without `MONGO_URI`, `JWT_SECRET` (≥ 32 chars), `GEMINI_API_KEY` and `CLIENT_ORIGIN`.
+- [ ] `config/env.js` refuses to start in production without `MONGO_URI`, `JWT_SECRET` (≥ 32 chars), an AI key (`GEMINI_API_KEY` or `FALLBACK_AI_API_KEY`) and `CLIENT_ORIGIN`.
 - [ ] Render env vars are set in the dashboard, not in the repo.
 - [ ] `client/vercel.json` rewrite destination points to the real Render URL (a public URL, not a secret).
 
