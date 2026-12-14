@@ -105,42 +105,64 @@ async function postChat(cfg, body) {
   return res.json();
 }
 
+/** Index of the first backup model that worked (or hasn't failed yet), shared across requests. */
+let fallbackModelIndex = 0;
+
+const isModelMissing = (err) => (err?.status === 404 || err?.status === 400) && /model_not_found|does not exist|not found|decommissioned|not supported|no access/i.test(String(err?.message || ''));
+
 function openAiCompatibleProvider(cfg) {
+  const models = cfg.models?.length ? cfg.models : [cfg.model].filter(Boolean);
   return {
-    name: `backup:${cfg.model}`,
+    name: `backup:${models[Math.min(fallbackModelIndex, models.length - 1)]}@${cfg.host || 'custom'}`,
     async generate({ system, prompt, jsonSchema, maxOutputTokens, temperature }) {
-      const body = {
-        model: cfg.model,
-        messages: [
-          {
-            role: 'system',
-            content: `${system}\n\nReturn ONE JSON object that matches this JSON Schema exactly (all required keys, correct types, no extra text):\n${JSON.stringify(jsonSchema)}`,
-          },
-          { role: 'user', content: prompt },
-        ],
-        temperature,
-        max_tokens: Math.min(maxOutputTokens, cfg.maxTokens),
-        response_format: { type: 'json_object' },
-      };
-      let data;
-      try {
-        data = await postChat(cfg, body);
-      } catch (err) {
-        const msg = String(err?.message || '');
-        // Model produced JSON the provider itself rejected → treat as invalid output (our retry loop handles it).
-        if (err?.status === 400 && /json_validate_failed|failed to generate json/i.test(msg)) return { text: null, blocked: false };
-        // Some models don't support JSON mode → ask again without it; zod still validates the result.
-        if (err?.status === 400 && /response_format|json_object|json mode/i.test(msg)) {
-          delete body.response_format;
-          data = await postChat(cfg, body);
-        } else {
-          throw err;
+      let lastErr = null;
+      for (let i = Math.min(fallbackModelIndex, models.length - 1); i < models.length; i += 1) {
+        try {
+          const out = await callModel(cfg, models[i], { system, prompt, jsonSchema, maxOutputTokens, temperature });
+          fallbackModelIndex = i;
+          return out;
+        } catch (err) {
+          lastErr = err;
+          if (!isModelMissing(err) || i === models.length - 1) throw err;
+          console.warn(`[ai] backup model "${models[i]}" is not available at ${cfg.host}; trying "${models[i + 1]}"`);
         }
       }
-      const choice = data?.choices?.[0];
-      return { text: choice?.message?.content, blocked: choice?.finish_reason === 'content_filter' };
+      throw lastErr;
     },
   };
+}
+
+async function callModel(cfg, model, { system, prompt, jsonSchema, maxOutputTokens, temperature }) {
+  const body = {
+    model,
+    messages: [
+      {
+        role: 'system',
+        content: `${system}\n\nReturn ONE JSON object that matches this JSON Schema exactly (all required keys, correct types, no extra text):\n${JSON.stringify(jsonSchema)}`,
+      },
+      { role: 'user', content: prompt },
+    ],
+    temperature,
+    max_tokens: Math.min(maxOutputTokens, cfg.maxTokens),
+    response_format: { type: 'json_object' },
+  };
+  let data;
+  try {
+    data = await postChat(cfg, body);
+  } catch (err) {
+    const msg = String(err?.message || '');
+    // Model produced JSON the provider itself rejected → treat as invalid output (our retry loop handles it).
+    if (err?.status === 400 && /json_validate_failed|failed to generate json/i.test(msg)) return { text: null, blocked: false };
+    // Some models don't support JSON mode → ask again without it; zod still validates the result.
+    if (err?.status === 400 && /response_format|json_object|json mode/i.test(msg)) {
+      delete body.response_format;
+      data = await postChat(cfg, body);
+    } else {
+      throw err;
+    }
+  }
+  const choice = data?.choices?.[0];
+  return { text: choice?.message?.content, blocked: choice?.finish_reason === 'content_filter' };
 }
 
 /** Providers to try for this request, in order. */
@@ -231,6 +253,7 @@ async function generateJson({ task, systemInstruction, prompt, jsonSchema, zodSc
 /** Test helper: clears the Gemini cooldown. */
 function _resetFailoverState() {
   primaryCooldownUntil = 0;
+  fallbackModelIndex = 0;
 }
 
 module.exports = { generateJson, extractJson, mapProviderError, _resetFailoverState };

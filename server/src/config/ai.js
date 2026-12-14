@@ -17,7 +17,14 @@ function getFallbackConfig() {
   return {
     apiKey: env.fallbackApiKey,
     baseUrl: env.fallbackBaseUrl,
-    model: env.fallbackModel,
+    models: env.fallbackModels,
+    host: (() => {
+      try {
+        return new URL(env.fallbackBaseUrl).host;
+      } catch {
+        return 'invalid FALLBACK_AI_BASE_URL';
+      }
+    })(),
     maxTokens: env.fallbackMaxTokens,
   };
 }

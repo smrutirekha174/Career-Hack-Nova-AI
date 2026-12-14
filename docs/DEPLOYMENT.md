@@ -18,7 +18,7 @@ Everything below needs **your** accounts. Never paste keys into code or commit t
 If Gemini runs out of free quota or is down, the server automatically retries the same request with a backup LLM.
 Any **OpenAI-compatible** API works; the defaults are for Groq.
 1. https://console.groq.com/keys → **Create API Key** (free tier, no card).
-2. Set `FALLBACK_AI_API_KEY` to that key. Keep the defaults `FALLBACK_AI_BASE_URL=https://api.groq.com/openai/v1` and `FALLBACK_AI_MODEL=llama-3.3-70b-versatile`, or point them at another provider (e.g. OpenRouter: `https://openrouter.ai/api/v1` + a model id from its catalog).
+2. Set `FALLBACK_AI_API_KEY` to that key. The defaults are `FALLBACK_AI_BASE_URL=https://api.groq.com/openai/v1` and `FALLBACK_AI_MODEL=llama-3.3-70b-versatile,openai/gpt-oss-120b,llama-3.1-8b-instant` — a comma-separated list; if a model isn't available for your key, the next one is used. For another provider (e.g. OpenRouter: `https://openrouter.ai/api/v1`) set both variables to match it.
 3. After a Gemini quota error the server skips Gemini for 10 minutes (`AI_PRIMARY_COOLDOWN_MS`) and uses the backup directly. Answers from both providers pass the same schema validation.
 
 ## 3. Backend on Render
@@ -36,7 +36,7 @@ Any **OpenAI-compatible** API works; the defaults are for Groq.
    | `GEMINI_MODEL` | `gemini-3.5-flash` |
    | `FALLBACK_AI_API_KEY` | backup LLM key, e.g. Groq (optional) |
    | `FALLBACK_AI_BASE_URL` | `https://api.groq.com/openai/v1` (optional) |
-   | `FALLBACK_AI_MODEL` | `llama-3.3-70b-versatile` (optional) |
+   | `FALLBACK_AI_MODEL` | `llama-3.3-70b-versatile,openai/gpt-oss-120b,llama-3.1-8b-instant` (optional; tried in order) |
    | `CLIENT_ORIGIN` | your Vercel URL, e.g. `https://team-resume-coach.vercel.app` (no trailing slash; comma-separate several) |
 5. Deploy, then open `https://<service>.onrender.com/api/health` and expect `{"success":true,"data":{"status":"ok"}}`.
    The free tier sleeps after inactivity, so the first request can take about 50 seconds.
@@ -71,5 +71,6 @@ Repo → **Settings → Code security** → enable **Dependabot alerts** and **S
 | `503 … model is unavailable` | Change `GEMINI_MODEL` to a model listed in AI Studio |
 | `429 AI_RATE_LIMITED` | Free-tier quota reached on every configured provider; add/check `FALLBACK_AI_API_KEY`, or wait |
 | Render log: `Gemini quota/rate limit hit; using the backup LLM` | Expected: Gemini is out of quota and the backup is answering |
+| Render log: `backup model "…" is not available at <host>` | The key can't use that model; the next model in `FALLBACK_AI_MODEL` is tried. Check `<host>` is your provider (e.g. `api.groq.com`) |
 | Login works locally but not live | `CLIENT_ORIGIN` doesn't exactly match the Vercel URL, or the `vercel.json` rewrite URL is wrong |
 | Render logs `MongoServerSelectionError` | Atlas Network Access is missing `0.0.0.0/0`, or the URI password is wrong (URL-encode special characters) |

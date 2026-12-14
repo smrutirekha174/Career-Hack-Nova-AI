@@ -17,7 +17,11 @@ const env = {
   // Backup LLM: any OpenAI-compatible chat-completions API (Groq, OpenRouter, OpenAI, Mistral, ...).
   fallbackApiKey: process.env.FALLBACK_AI_API_KEY || '',
   fallbackBaseUrl: (process.env.FALLBACK_AI_BASE_URL || 'https://api.groq.com/openai/v1').replace(/\/+$/, ''),
-  fallbackModel: process.env.FALLBACK_AI_MODEL || 'llama-3.3-70b-versatile',
+  // One model or a comma-separated list, tried in order if a model is unavailable for the key.
+  fallbackModels: (process.env.FALLBACK_AI_MODEL || 'llama-3.3-70b-versatile,openai/gpt-oss-120b,llama-3.1-8b-instant')
+    .split(',')
+    .map((m) => m.trim())
+    .filter(Boolean),
   fallbackMaxTokens: Number(process.env.FALLBACK_AI_MAX_TOKENS) || 4096,
   // After Gemini reports quota exhaustion, skip it for this long and go straight to the backup.
   primaryCooldownMs: Number(process.env.AI_PRIMARY_COOLDOWN_MS) || 10 * 60 * 1000,

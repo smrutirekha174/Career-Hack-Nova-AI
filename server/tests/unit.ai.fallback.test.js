@@ -5,7 +5,7 @@
  */
 const mocks = require('./helpers/aiMocks');
 
-const FB = { apiKey: 'fb-test-key', baseUrl: 'https://llm.example.test/v1', model: 'backup-model', maxTokens: 4096 };
+const FB = { apiKey: 'fb-test-key', baseUrl: 'https://llm.example.test/v1', host: 'llm.example.test', models: ['backup-model', 'second-model'], maxTokens: 4096 };
 
 function load({ gemini = true, fallback = true } = {}) {
   jest.resetModules();
@@ -112,5 +112,26 @@ describe('AI failover limits', () => {
     const err = await call().catch((e) => e);
     expect(err.code).toBe('AI_RATE_LIMITED');
     expect(err.message).toMatch(/shorter resume/);
+  });
+});
+
+describe('backup model list', () => {
+  test('moves to the next model when one is not available for the key, and remembers it', async () => {
+    const { call } = load({ gemini: false });
+    global.fetch = jest
+      .fn()
+      .mockResolvedValueOnce(httpErr(404, '{"error":{"message":"The model `backup-model` does not exist or you do not have access to it.","code":"model_not_found"}}'))
+      .mockResolvedValue(okChat(mocks.summary));
+    expect((await call()).readinessLevel).toBe('almost_ready');
+    expect(JSON.parse(global.fetch.mock.calls[1][1].body).model).toBe('second-model');
+    await call(); // next request goes straight to the working model
+    expect(JSON.parse(global.fetch.mock.calls[2][1].body).model).toBe('second-model');
+  });
+
+  test('when every model is unavailable, a clear configuration error is returned', async () => {
+    const { call } = load({ gemini: false });
+    global.fetch = jest.fn().mockResolvedValue(httpErr(404, 'model_not_found'));
+    await expect(call()).rejects.toMatchObject({ code: 'AI_UNAVAILABLE' });
+    expect(global.fetch).toHaveBeenCalledTimes(2);
   });
 });
